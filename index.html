@@ -13,6 +13,7 @@
 </script>
 </head><body>
 <title>Dusk Meridian</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3b3050"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dusk Meridian"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png"><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
@@ -284,8 +285,8 @@ const FACTION=[
     {n:'Windreader Isk',t:'Who Hears the Sway',ag:'roamer',ab:'wind',an:'Read the Wind',ad:'Packed hearths travel 1 tile further each turn.'},
     {n:'Pathmother Saelo',t:'Mother of Caravans',ag:'trader',ab:'kin',an:'Caravan Kin',ad:'Caravans cost half as much ore.'},
     {n:'Rimewalker Duna',t:'Who Came Back from the Ice',ag:'seeker',ab:'frostlore',an:'Frost Lore',ad:'Fresh ground lasts 25 turns instead of 15.'}]},
-  {k:'delver',trait:'Under-Hearths',d:'Start knowing Deep Delving. Thermal Delves cost only 1 lumen a turn, and dug-in hearths keep growing on frozen or scorched land. Roots deepen every 10 turns instead of 12 (6 with Deep Roots), but packed hearths travel only 1 tile a turn. They stay and dig in.',innate:[],blurb:'When the world stopped they went down, into the warm deep under the hills, and lived by glowmoss light. Now they mean to stay where they stand.',leaders:[
-    {n:'Lodewarden Brannoch',t:'Keeper of the Warm Seams',ag:'builder',ab:'seam',an:'Warm Seams',ad:'Dug-in hearths give +1 ore.'},
+  {k:'delver',trait:'Under-Hearths',d:'Start knowing Deep Delving. Thermal Delves cost only 1 lumen a turn, and dug-in hearths keep growing on frozen or scorched land. Roots deepen every 11 turns instead of 12 (6 with Deep Roots), but packed hearths travel only 1 tile a turn. They stay and dig in.',innate:[],blurb:'When the world stopped they went down, into the warm deep under the hills, and lived by glowmoss light. Now they mean to stay where they stand.',leaders:[
+    {n:'Lodewarden Brannoch',t:'Keeper of the Warm Seams',ag:'builder',ab:'seam',an:'Warm Seams',ad:'Dug-in hearths rooted 2 levels deep or more give +1 ore.'},
     {n:'Moss-Abbess Ilvane',t:'Who Tends the Glowgardens',ag:'rooted',ab:'glowmoss',an:'Glowmoss',ad:'Hearths on frozen or scorched land get +1 food and +1 lumen.'},
     {n:'Gate-Captain Orsk',t:'Warden of the Lower Gates',ag:'warlord',ab:'gates',an:'Lower Gates',ad:'Rooted hearths get +3 defense, and units inside hold as if behind walls.'}]},
 ];
@@ -581,7 +582,7 @@ function cityYield(ct){
   cands.sort((a,b)=>b.s-a.s);
   for(let i=0;i<Math.min(ct.pop,cands.length);i++){f+=cands[i].y.f;o+=cands[i].y.o;l+=cands[i].y.l;worked.push(cands[i].k)}
   f+=bsum(ct,'f')+(fk(ct.owner)==='nomad'?1:0);o+=bsum(ct,'o')+depth(ct)+(fk(ct.owner)==='nomad'?1:0)+(fk(ct.owner)==='synod'&&depth(ct)>=2?1:0);l+=bsum(ct,'l')+depth(ct);
-  if(fk(ct.owner)==='delver'&&ct.b.includes('delve'))l+=1;if(dugIn(ct)&&ab(ct.owner,'seam'))o+=1;if(ab(ct.owner,'glowmoss')&&harsh(zoneAt(ct.c,ct.r,G.turn))){f+=1;l+=1}
+  if(fk(ct.owner)==='delver'&&ct.b.includes('delve'))l+=1;if(dugIn(ct)&&depth(ct)>=2&&ab(ct.owner,'seam'))o+=1;if(ab(ct.owner,'glowmoss')&&harsh(zoneAt(ct.c,ct.r,G.turn))){f+=1;l+=1}
   const rg=routeYield(ct);o+=rg;l+=rg;if(ct.fresh>G.turn){const n=fk(ct.owner)==='nomad'?2:1;f+=2;o+=n;l+=n}for(const bf of G.buffs||[])if(bf.ct===ct.id&&bf.until>=G.turn){if(bf.k==='f')f+=bf.v;if(bf.k==='o')o+=bf.v;if(bf.k==='l')l+=bf.v}if(ct.vein)l+=1;if(bsum(ct,'spire'))l+=G.shards.filter(x=>x.holder===ct.owner).length;const cb=3+Math.floor(ct.pop/3);if(ct.call==='farm')f+=cb;if(ct.call==='lore')l+=cb;
   return{f,o,l,worked,net:f-ct.pop*2}}
 const growNeed=(pop,p)=>Math.round((6+pop*5)*(has(p,'marrow')?0.75:1));
@@ -603,7 +604,7 @@ function shardLum(p){const n=G.shards.filter(s=>s.holder===p).length;const share
 function lumenRate(p){let l=shardLum(p);const e=evAt(G.turn);for(const ct of G.cities)if(ct.owner===p){l+=cityYield(ct).l;if(e==='flare'&&ct.rooted)l+=2}return e==='aurora'?Math.round(l*1.5):l}
 function buildOptions(ct,all){const p=ct.owner,o=[];for(const k in UT)if(!UT[k].wild&&(!UT[k].card||has(p,UT[k].card)))o.push(k);for(const k in BLD){const B=BLD[k];if(B.card&&!has(p,B.card))continue;if(B.need==='sea'&&!G.tiles.some(t=>t.city===ct.id&&t.t==='sea'))continue;if(B.kind==='ground'&&!ct.rooted&&k==='delve')continue;if(ct.b.includes(k))continue;if(!all&&B.pop&&ct.pop<B.pop)continue;o.push(k)}return o}
 function uproot(ct){breakRoutes(ct,'broke when it uprooted');ct.seed=depth(ct)>=2?1:0;ct.lastSite=[ct.c,ct.r];{const Q=G.players[ct.owner];if(Q)Q.uproots=(Q.uproots||0)+1}ct.salvage=(ct.salvage||0)+Math.round(ct.b.filter(b=>BLD[b].kind==='ground').reduce((a,b)=>a+BLD[b].cost,0)*0.4);if(ct.call&&ct.owner===0)log(`${ct.name} uprooted: its ${CALLS[ct.call].n.toLowerCase()} return to ordinary work.`);ct.call=null;const lost=ct.b.filter(b=>BLD[b].kind==='ground');ct.b=ct.b.filter(b=>BLD[b].kind!=='ground');ct.hp=Math.min(ct.hp,cityMaxHp(ct));if(ct.build&&BLD[ct.build]&&BLD[ct.build].kind==='ground'){ct.build=null;ct.prod=Math.floor(ct.prod/2)}ct.rooted=false;ct.moves=hmoves(ct.owner);ct.warned=false;updTerritory();return lost}
-const ROOTI=p=>has(p,'roots')?6:fk(p)==='delver'?10:12, FRESH=15;
+const ROOTI=p=>has(p,'roots')?6:fk(p)==='delver'?11:12, FRESH=15;
 function rootHere(ct){ct.rooted=true;ct.rootedAt=G.turn-(ct.seed||0)*ROOTI(ct.owner);ct.seed=0;ct.path=[];ct.moves=0;ct.target=null;
   const far=!ct.lastSite||dist(ct.lastSite[0],ct.lastSite[1],ct.c,ct.r)>=3;let msg=[];
   if(far&&!(ct.fresh>G.turn)){const n=ab(ct.owner,'frostlore')?25:FRESH;ct.fresh=G.turn+n;{const k=fk(ct.owner)==='nomad'?2:1;msg.push(`fresh ground: +2 food, +${k} ore, +${k} lumen for ${n} turns`)}}
@@ -1172,6 +1173,9 @@ function shareHTML(){const link=shareLink();const st=P2P.status==='ready'?'':P2P
   return`<div class="sub">${link?`Send your friends this link: <b class="mpcode" data-copy="${esc(link)}" title="Click to copy">${esc(link)}</b><br>Or they open the game and type your code:`:`Your friends open their copy of the game and type your code:`} <b class="mpcode" data-copy="${esc(P2P.code)}" title="Click to copy">${esc(P2P.code)}</b>${st}</div>`}
 function otherHost(){const u=/^https?:$/.test(location.protocol)?location.pathname:'';return`<div class="sub" style="margin-top:6px"><a href="${esc(u||'#')}" data-x="mpown">Host my own game instead</a></div>`}
 function renderOnline(){const el=document.getElementById('onlineBody');if(el)el.innerHTML=onlineBody()}
+// v27: offline note (the GitHub Pages site keeps working offline for solo play; online play needs the internet)
+{const ob=onlineBody;onlineBody=function(){const off=navigator.onLine===false&&!MP.live?'<div class="note" style="margin-bottom:8px">You are offline. Solo worlds still work; playing with friends needs an internet connection.</div>':'';return off+ob()};
+  for(const ev of['online','offline'])addEventListener(ev,()=>{try{if(document.getElementById('onlineBody'))renderOnline()}catch(e){}})}
 function onlineBody(){const FK=FKEYS;const facName=k=>{const i=FK.indexOf(k);return i<0?'Random crew':BASE.FN[i]};const sw=k=>{const i=FK.indexOf(k);return`<span class="swatch" style="background:${i<0?'#cfc6e6':BASE.PCOL[i]}"></span>`};
   const err=MP.err?`<div class="note" style="color:var(--bad)">${esc(MP.err)}</div>`:'';
   if(MP.live){const fr=MP.role==='host'&&G&&MP.seats?MP.seats.map((pid,s)=>s&&pid&&G.players[s]&&alive(s)?`<div class="mprow"><span class="swatch" style="background:${PCOL[s]}"></span><b>${esc(MP.names[pid]||'A friend')}</b><span class="sub">${FN[s]}${G.players[s].away?' · the AI plays this crew until they rejoin':''}</span>${G.players[s].away?'':`<button class="btn" style="margin-left:auto;padding:4px 12px" data-x="mpcover" data-s="${s}">Let the AI cover</button>`}</div>`:'').join(''):'';
@@ -1540,7 +1544,7 @@ function overview(){const P=G.players[0];const mine=G.cities.filter(c=>c.owner==
   if(P.cards.length)h+=`<div><h3>Insights</h3><div class="actions">${P.cards.map(k=>`<span class="tag">${CARDS[k].n}</span>`).join('')}</div></div>`;
   h+=`<div><h3>Controls</h3><div class="note">Click a unit or hearth, then a tile. Drag to pan, scroll or pinch to zoom. Keys: N next, F raise hearth, R root or uproot, B hold, Space skip, I insights, Enter end turn.</div></div>
   <div class="legend"><span><span class="swatch" style="background:#56b874"></span>Food</span><span><span class="swatch" style="background:#e08f57"></span>Ore</span><span><span class="swatch" style="background:#5d8fdc"></span>Lumen</span></div>
-  <div class="actions"><button class="btn" data-x="intro">How it works</button><button class="btn" data-x="saves">Save / load</button><button class="btn" data-x="new">New world</button></div>`;return h}
+  <div class="actions"><button class="btn" data-x="intro">How it works</button><button class="btn" data-x="chron">Chronicle</button><button class="btn" data-x="saves">Save / load</button><button class="btn" data-x="new">New world</button></div>`;return h}
 function renderLog(){if(QUIET)return;const el=$('log');const items=(G.players[0].log||[]).slice(-5);el.innerHTML=items.map((l,i)=>`<div class="${l.t<G.turn-1||i<items.length-3?'old':''} ${l.cls||''}">${esc(l.msg)}</div>`).join('')}
 function toast(m){if(QUIET)return;pushLog(G.players[0],m);sfx('error')}
 
@@ -1574,7 +1578,7 @@ function showEnd(){if(QUIET)return;const o=Object.assign({},G.over);if(o.who!=nu
   const how=o.how==='choir'?(o.win?`Your shards sing together, the same song that stopped the world. Slowly, under the ${FN[0]}'s choir, Kessa begins to stir.`:(fk(o.who)==='gold'?`The Gilded Cantors sang the last verse of the song they began a thousand years ago. The shards answered them, not you. Kessa stirs, and it turns now to the Cantors' measure.`:`The ${FN[o.who]} choir rang out unbroken. Whatever Kessa becomes now, it will be their song that shapes it.`)):o.how==='conquest'?(o.win?'The last rival hearth is scattered. The twilight is yours to follow.':alive(0)?`The ${FN[o.who]} outlasted every other crew.`:`Your last hearth has fallen. The ${FN[0]} scatter into the frost.`):`Turn ${TURN_LIMIT} has passed. Final scores: ${G.players.map(Q=>`${Q.id?FN[Q.id]:'you'} ${score(Q.id)}`).join(', ')}.`;
   try{localStorage.removeItem('dusk-meridian-v4')}catch(e){}
   if(G.players[0].ai)return;sfx(o.win?'victory':'defeat');
-  openModal(`<h1 style="color:${o.win?'var(--compact-ink)':'var(--synod-ink)'}">${title}</h1><p>${how}</p><p class="sub">Turn ${G.turn} · ${G.players.map(Q=>`${Q.id?FN[Q.id]:'your score'} ${score(Q.id)}`).join(' · ')}</p><div class="row"><button class="btn primary" data-x="start">New world</button><button class="btn" data-x="closem">Look at the map</button></div>`,'end')}
+  openModal(`<h1 style="color:${o.win?'var(--compact-ink)':'var(--synod-ink)'}">${title}</h1><p>${how}</p><p class="sub">Turn ${G.turn} · ${G.players.map(Q=>`${Q.id?FN[Q.id]:'your score'} ${score(Q.id)}`).join(' · ')}</p><div class="row"><button class="btn primary" data-x="start">New world</button><button class="btn" data-x="closem">Look at the map</button></div>${window.dmChron?dmChron.body():''}`,'end')}
 
 // ================= Save =================
 function save(){if(MP.on){mpDirty();if(MP.role==='host'&&MP.live&&G&&G.turn!==MP.autoTurn){MP.autoTurn=G.turn;autoOnline(false)}return}if(!G||G.over||G.players[0].ai)return;try{localStorage.setItem('dusk-meridian-v4',JSON.stringify(G))}catch(e){}}
@@ -1731,5 +1735,6 @@ window.__dm={get G(){return G},P2P,p2pJoin,mpDirty,ui,MP,renderOnline,openIntro,
 <script src="art-extras.js"></script>
 <script src="dm-starfall.js"></script>
 <script src="dm-gold.js"></script>
+<script src="dm-chronicle.js"></script>
 
 </body></html>
