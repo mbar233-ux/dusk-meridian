@@ -37,6 +37,9 @@ function rec(){if(!G||!G.players||!host())return;const C=G.chron||init();const t
   const dip={};for(const k in G.dip||{}){const[a,b]=k.split('-').map(Number);const ca=crew(a),cb=crew(b);if(ca==null||cb==null)continue;const kk=Math.min(ca,cb)+'-'+Math.max(ca,cb);dip[kk]=G.dip[k].s}
   for(const kk in dip){const was=C.dip[kk]||'war',now=dip[kk];if(was!==now){const cc=kk.split('-').map(Number);ev(now==='war'?'war':now,cc)}}C.dip=dip;
   if(G.x&&G.x.sky&&!C.star){C.star=G.x.sky.at||t;ev('star',[],null,C.star)}
+  // the late game (dm-late.js): the Second Hymn, and leaders who pass the torch
+  {const h=G.x&&G.x.hymn;if(h&&!C.hymn){C.hymn=1;ev('hymn',[GOLDC],null,h.at)}if(h&&h.end!=null&&!C.hymnx){C.hymnx=1;ev('hymnx',h.by!=null&&h.by>=0&&crew(h.by)!=null?[crew(h.by)]:[],null,h.end)}
+   C.elder=C.elder||{};for(const Q of G.players){const c=crew(Q.id);if(c!=null&&Q.elder&&!C.elder[c]){C.elder[c]=1;ev('elder',[c],Q.elder.n,Q.elder.t)}}}
   if(G.x&&G.x.gold&&!C.gold){C.gold=G.x.gold.at||t;ev('gold',[GOLDC],null,C.gold)}
   // who leads on score (has to hold it three turns to count)
   if(t>=15){let best=null,bs=-1;for(const Q of G.players){if(!alive(Q.id))continue;const s=score(Q.id);if(s>bs){bs=s;best=crew(Q.id)}}
@@ -75,9 +78,12 @@ function evText0(e,me){const[a,b]=e.c||[];const A=c=>`<b style="color:${cInk(c)}
     case'first':return`First blood: ${A(a)} attacked ${A(b)}.`;
     case'lead':return a===me?'You took the lead.':`${A(a)} took the lead.`;
     case'star':return'A star fell out of the still sky.';
-    case'gold':return'The Gilded Cantors came up out of their Vault.'}
+    case'gold':return'The Gilded Cantors came up out of their Vault.';
+    case'hymn':return'The Gilded Cantors began the Second Hymn.';
+    case'hymnx':return a!=null?(a===me?'You took the Bell and broke the Second Hymn.':`${A(a)} took the Bell and broke the Second Hymn.`):'The Second Hymn fell silent.';
+    case'elder':return a===me?`${esc2(e.n||'Your leader')} passed the torch and became your Elder.`:`${esc2(e.n||'A leader')} of ${A(a)} passed the torch.`}
   return''}
-const PRI={star:9,gold:9,fall:8,secret:7,first:7,choir:6,choirx:5,lead:5,rise:4,pact:4,truce:3,war:3,take:2,shard:1};
+const PRI={hymn:9,hymnx:9,elder:4,star:9,gold:9,fall:8,secret:7,first:7,choir:6,choirx:5,lead:5,rise:4,pact:4,truce:3,war:3,take:2,shard:1};
 function keyMoments(C){const ev=C.ev.slice();const seen={};const out=[];
   for(const e of ev){let p=PRI[e.k]||0;if(e.k==='take'&&/\*$/.test(e.n||''))p=6;if(e.k==='take'){const k=e.c.join('>');if(!seen[k]){seen[k]=1;p=Math.max(p,3)}}
     if(e.k==='shard'&&e.n>=2)p=2;out.push({e,p})}
@@ -107,7 +113,7 @@ function body(){const C=G&&G.chron;if(!C||!Object.keys(C.s).length)return'<p cla
   const km=keyMoments(C);const li=e=>`<li style="margin:3px 0"><span class="sub" style="display:inline-block;min-width:58px">Turn ${e.t}</span>${evText(e,me)}</li>`;
   const all=C.ev.slice().sort((a,b)=>a.t-b.t);
   return`<div class="dm-chron" style="margin-top:14px;text-align:left">
-<h2>The chronicle</h2>${C.t0>2?`<p class="sub">Recorded from turn ${C.t0}, when this world was first played with the chronicle.</p>`:''}
+<h2>The chronicle</h2>${C.t0>2?`<p class="sub">${G.x&&G.x.thaw&&G.x.thaw.from===C.t0?`Recorded from turn ${C.t0}, when the Last Thaw began.`:`Recorded from turn ${C.t0}, when this world was first played with the chronicle.`}</p>`:''}
 <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${tabs}</div><div id="dmChronChart">${chart(C,me)}</div><div style="margin:8px 0 4px">${legend}</div>
 <h3 style="font-family:var(--f-display);margin:16px 0 4px">Crews and battles</h3><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:13.5px"><thead><tr><th style="text-align:left;padding:5px 8px;color:var(--muted);font-size:12px">Crew</th><th ${th}>Score</th><th ${th}>Most hearths</th><th ${th}>Most people</th><th ${th}>Attacks</th><th ${th}>Units beaten</th><th ${th}>Units lost</th><th ${th}>Hearths taken</th><th ${th}>Hearths lost</th></tr></thead><tbody>${rows}</tbody></table></div>
 <h3 style="font-family:var(--f-display);margin:16px 0 4px">Turning points</h3>${km.length?`<ul style="list-style:none;padding:0;margin:0;line-height:1.5">${km.map(li).join('')}</ul>`:'<p class="sub">A quiet world so far.</p>'}

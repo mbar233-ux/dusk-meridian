@@ -10,6 +10,7 @@ const FILES = {
 "assets/audio/music/delver-stillness.mp3": "be91d4c2f0",
 "assets/audio/music/gold-dawn.mp3": "f8ca692ff0",
 "assets/audio/music/gold-stillness.mp3": "997b62a63c",
+"assets/audio/music/hymn.mp3": "b11575df23",
 "assets/audio/music/nomad-dawn.mp3": "9490e176bf",
 "assets/audio/music/nomad-stillness.mp3": "c90e144512",
 "assets/audio/music/synod-dawn.mp3": "f5a3ec8b53",
@@ -60,6 +61,7 @@ const FILES = {
 "assets/events/flare.webp": "18a519a8e5",
 "assets/events/glowcave.webp": "53b1b84282",
 "assets/events/harvest.webp": "10c6762ccb",
+"assets/events/hymn.webp": "64d71af9da",
 "assets/events/insight.webp": "23dd4a3764",
 "assets/events/longfrost.webp": "b94f5e061e",
 "assets/events/melt.webp": "4eda0214fc",
@@ -71,6 +73,7 @@ const FILES = {
 "assets/events/rebellion.webp": "0b0190b545",
 "assets/events/refugees.webp": "528f793716",
 "assets/events/secret.webp": "ae6c1da60d",
+"assets/events/silence.webp": "68a0b53da1",
 "assets/events/smiths.webp": "b85297a5bc",
 "assets/events/starfall.webp": "8de3d07f6d",
 "assets/events/storm.webp": "4ed3eec855",
@@ -104,17 +107,19 @@ const FILES = {
 "assets/terrain/ridge.webp": "82595ae927",
 "assets/terrain/sea.webp": "ae42c596f3",
 "audio.js": "4ff3c5fe9b",
-"dm-chronicle.js": "e93fda71b8",
-"dm-gold.js": "7d502088c3",
-"dm-rules.js": "4539a10822",
+"dm-chronicle.js": "3e4cb40c60",
+"dm-gold.js": "ae2cd577c8",
+"dm-late.js": "9086ed8445",
+"dm-maps.js": "f1ae43f3a4",
+"dm-rules.js": "bc598157c2",
 "dm-starfall.js": "00a04d03a9",
 "icons/icon-180.png": "d71acd94ea",
 "icons/icon-192.png": "8edbbfbfb8",
 "icons/icon-32.png": "fbb1ab5a49",
 "icons/icon-512.png": "173cdfd3d2",
-"index.html": "455bc5ebe2",
+"index.html": "424f4c4cdd",
 "manifest.webmanifest": "57073956f7",
-"solo.html": "7c0f8e34b3"
+"solo.html": "661a177901"
 };
 const CACHE = 'dm-files', FONTS = 'dm-fonts';
 const BASE = new URL('./', self.location).href;

@@ -9,7 +9,7 @@
 if(typeof endPhase!=='function'||typeof CHOICES!=='object')return;
 const $id=id=>document.getElementById(id);
 const rint=n=>Math.floor(Math.random()*n);
-const ROMAN=['','I','II','III'];
+const ROMAN=['','I','II','III','IV'];
 
 // ================= State =================
 function X(p){const P=G&&G.players[p];if(!P)return null;
@@ -62,8 +62,8 @@ function study(p,k){const x=X(p);if(!x||!TECH[k]||!canStudy(p,k))return false;x.
   const c=techCost(p,k);if(x.lore>=c){x.lore-=c;learn(p,k);x.res=null}return true}
 
 // ================= Leader ranks =================
-// Leaders earn renown from deeds. Rank II at 60 renown, rank III at 200; each rank adds a perk on top of the leader's ability.
-const RANK_AT=[0,0,60,200];
+// Leaders earn renown from deeds. Rank II at 60 renown, rank III at 200, rank IV at 300; each rank adds a perk on top of the leader's ability.
+const RANK_AT=[0,0,60,200,300]; // rank IV and its perks: dm-late.js
 const PERKS={
   memory:[{lore:.25,t:'Lore comes 25% faster.'},{hl:1,t:'+1 lumen in every rooted hearth.'}],
   steady:[{gwO:1,t:'+1 ore in every hearth with 3 or more groundworks.'},{gwF:1,gwL:1,t:'Those hearths also get +1 food and +1 lumen.'}],
@@ -79,7 +79,7 @@ const PERKS={
   gates:[{def:.1,t:'Your units hold 10% firmer.'},{def:.15,t:'Your units hold 25% firmer in all.'}],
 };
 function perkVal(p,k){const L=leaderOf(p),x=G.players[p]&&G.players[p].x;if(!L||!x||!PERKS[L.ab])return 0;let v=0;for(let i=0;i<x.rank-1;i++)v+=PERKS[L.ab][i][k]||0;return v}
-function addXP(p,v){const x=X(p);if(!x||p===WILD)return;x.xp+=v;const r=x.xp>=RANK_AT[3]?3:x.xp>=RANK_AT[2]?2:1;
+function addXP(p,v){const x=X(p);if(!x||p===WILD)return;x.xp+=v;const r=x.xp>=RANK_AT[4]&&PERKS[(leaderOf(p)||{}).ab]&&PERKS[leaderOf(p).ab].length>=3?4:x.xp>=RANK_AT[3]?3:x.xp>=RANK_AT[2]?2:1;
   while(x.rank<r){x.rank++;const L=leaderOf(p),pk=L&&PERKS[L.ab]&&PERKS[L.ab][x.rank-2];
     if(human(p)){tell(p,`${LN(p)} rises to rank ${ROMAN[x.rank]}. ${pk?pk.t:''}`,'alert');if(p===0&&!QUIET)sfx('shard')}
     else log(h=>`${LN(p)} of the ${FN[p]} rises to rank ${ROMAN[x.rank]}.`,'all')}}

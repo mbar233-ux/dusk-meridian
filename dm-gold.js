@@ -69,7 +69,7 @@ function pickSite(){
   return null}
 function emerge(){
   const slot=G.players.length;if(slot>NFAC)return false;
-  const site=pickSite();if(!site)return false;
+  const site=(typeof window.dmVaultSite==='function'&&window.dmVaultSite())||pickSite();if(!site)return false; // dm-maps.js picks it on some map types
   const o=fullOrder(G.order).slice();if(slot<o.length){const moved=o[slot];o[slot]=GOLDC;o.push(moved)}else o.push(GOLDC);
   G.order=o;applyOrder(o);
   const Q=mkPlayer(slot,FN[slot]);Q.gold=true;Q.ai=true;G.players.push(Q);

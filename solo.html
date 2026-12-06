@@ -249,13 +249,13 @@ const NAMES=[
   ['Driftholm','Saltwhisper','Mistrun','Kelda','Hoarwind','Oskeen','Tamber Reach','Silverfall','Nivra','Lowfrost','Pale Ford','Wend','Frith','Eskerby'],
   ['Glowdeep','Underhollow','Mossvault','Lodestair','Cairnmouth','Duskwell','Hollin Deep','Gloamshaft','Runnel','Bellhollow','Warmseam','Lampless Hall','Stillwater','Orrin Stair']
 ];
-const TURN_LIMIT=150, CHOIR_TURNS=10, CHOIR_NEED=3, CHOIR_FROM=40;let CYCLE=180;
+let TURN_LIMIT=150;const CHOIR_TURNS=10, CHOIR_NEED=3, CHOIR_FROM=40;let CYCLE=180;
 const attuneNeed=p=>Math.max(2,(has(p,'tuning')?3:4)-(window.dmAttune?window.dmAttune(p):0));
 const singing=(s,t=G.turn)=>evAt(t)==='aurora'||zoneAt(s.c,s.r,t)==='dusk';
 const PCOL=['#f07a55','#6f63db','#17a589','#c4578a','#d9a62e','#a9b48f'], PINK=['#a8401f','#3a2f9e','#0b6150','#6e1f45','#7a5608','#4e5a33'];const WILD=5,NFAC=4,GOLDC=4;let GOLDB=null;
 const FN=['Lamplight Compact','Cinder Synod','Veilwind Nomads','Gloamroot Delvers','Gilded Cantors','Wild herds'], SH=['Your','Synod','Nomad','Delver','Cantor','Wild'], THE=['you','the Synod','the Nomads','the Delvers','the Cantors','the wild'];
 const SIZES={small:[26,18],standard:[30,22],large:[36,26]},SPEEDS={slow:240,normal:180,quick:120},DIFF={gentle:0.8,steady:1,fierce:1.25};
-const DEFOPT={size:'standard',speed:'normal',diff:'steady',rivals:2,fac:'random',lead:'random',timer:'60',mode:'normal'};
+const DEFOPT={size:'standard',speed:'normal',diff:'steady',rivals:2,fac:'random',lead:'random',timer:'60',mode:'normal',land:'open',start:'fresh'};
 let OPT=Object.assign({},DEFOPT);try{Object.assign(OPT,JSON.parse(localStorage.getItem('dm-opt')||'{}'))}catch(e){}
 const NPl=()=>G.players.length;
 function applyOpt(o){[W,H]=SIZES[o.size]||SIZES.standard;if((+o.rivals||0)>=3){W+=4;H+=2}CYCLE=SPEEDS[o.speed]||180;AMP=W*0.283;WORLD_W=PAD*2+HS*SQ3*(W+0.5);WORLD_H=PAD*2+HS*1.5*(H-1)+HS*2;buildCells();terrainDirty=true;climDirty=true}
@@ -304,7 +304,7 @@ const AGENDAS={
 function opinion(q){const P=G.players[q];if(!P||P.leader==null)return{v:0,why:''};const L=FACTION[q].leaders[P.leader];const[v,why]=AGENDAS[L.ag].op(q);const d=dipRec(q);const fav=d.favUntil>G.turn?d.fav:0;const t=Math.max(-3,Math.min(3,v+fav-(d.grudge||0)));
   return{v:t,why:[why,fav>0?'you paid them tribute':fav<0?'you refused their demand':'',d.grudge?'you broke faith with them':''].filter(Boolean).join(', ')}}
 const leaderOf=p=>{const P=G.players[p];return P&&P.leader!=null&&FACTION[p]?FACTION[p].leaders[P.leader]:null};
-const ab=(p,k)=>{const L=leaderOf(p);return!!L&&L.ab===k};
+const ab=(p,k)=>{const L=leaderOf(p);if(L&&L.ab===k)return true;const P=G&&G.players[p];return!!(P&&P.elder&&P.elder.ab===k)}; // an Elder's ability keeps working (dm-late.js)
 const opWord=v=>v>=2?'Friendly':v>=1?'Warm':v<=-2?'Hostile':v<=-1?'Wary':'Neutral';
 
 // ================= Hex helpers =================
@@ -1558,7 +1558,7 @@ function openIntro(){let saved=null;try{saved=localStorage.getItem('dusk-meridia
     <div class="pillar"><b>Draft insights</b><p>No research tree. Lumen fills a meter, then the ark's memory offers 3 random insights. You keep one, so no two games grow the same way.</p></div>
     <div class="pillar"><b>Sing the choir</b><p>Five crystal shards stand across the land. They only sing while the dusk band covers them. Park a unit on a singing shard for 4 turns to attune it. Hold ${CHOIR_NEED} for ${CHOIR_TURNS} turns in a row, from turn ${CHOIR_FROM} on, to win, or scatter every rival hearth.</p></div>
   </div>
-  <div class="setup">${setupRow('mode','World',[['normal','Normal'],['proper','Proper']])}<div class="sub" style="align-self:end;margin:0 0 12px">Normal is the world you know. Proper is harsher and less predictable.</div>${setupRow('size','Map',[['small','Small'],['standard','Standard'],['large','Large']])}${setupRow('rivals','Rivals',[['1','One rival'],['2','Two rivals'],['3','All three other crews']])}${setupRow('diff','Rivals play',[['gentle','Gentle'],['steady','Steady'],['fierce','Fierce']])}${setupRow('speed','Twilight drift',[['slow','Slow'],['normal','Normal'],['quick','Quick']])}</div>
+  <div class="setup">${setupRow('mode','World',[['normal','Normal'],['proper','Proper']])}<div class="sub" style="align-self:end;margin:0 0 12px">Normal is the world you know. Proper is harsher and less predictable.</div>${setupRow('start','Start',[['fresh','A new world'],['thaw','The Last Thaw']])}<div class="sub" style="align-self:end;margin:0 0 12px">The Last Thaw starts late in the Stillness, with grown hearths, for a game of 40 turns.</div>${setupRow('land','Land',[['open','Open land'],['bowl','The Bowl']])}<div class="sub" style="align-self:end;margin:0 0 12px">In the Bowl a ring of peaks guards a rich middle where three of the five shards lie.</div>${setupRow('size','Map',[['small','Small'],['standard','Standard'],['large','Large']])}${setupRow('rivals','Rivals',[['1','One rival'],['2','Two rivals'],['3','All three other crews']])}${setupRow('diff','Rivals play',[['gentle','Gentle'],['steady','Steady'],['fierce','Fierce']])}${setupRow('speed','Twilight drift',[['slow','Slow'],['normal','Normal'],['quick','Quick']])}</div>
   <div class="online"><div class="ohead"><b>Play with friends, live</b>${MP.live?'':`<input id="mpName" maxlength="24" placeholder="Your name" value="${esc(MP.name)}" aria-label="Your name for online play">`}</div><div id="onlineBody">${onlineBody()}</div></div>
   <div class="row">${MP.live?`<button class="btn primary" data-x="closem">Back to the game</button>`:`<button class="btn primary" data-x="start">Begin a solo world</button>${saved?'<button class="btn" data-x="load">Continue saved game</button>':''}<button class="btn" data-x="saves">Saved games</button>${G&&!G.over&&G.turn>1?'<button class="btn" data-x="closem">Back to the game</button>':''}`}${MP.live&&MP.role==='host'?'<button class="btn" data-x="saves">Saved games</button>':''}</div>`,'intro')}
 function showEnd(){if(QUIET)return;const o=Object.assign({},G.over);if(o.who!=null)o.win=o.who===0;const title=o.win?'Victory':'Defeat';
@@ -1723,3 +1723,5 @@ window.__dm={get G(){return G},P2P,p2pJoin,mpDirty,ui,MP,renderOnline,openIntro,
 <script src="dm-starfall.js"></script>
 <script src="dm-gold.js"></script>
 <script src="dm-chronicle.js"></script>
+<script src="dm-maps.js"></script>
+<script src="dm-late.js"></script>
