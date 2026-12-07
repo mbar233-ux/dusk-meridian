@@ -36,7 +36,7 @@ const bellCity=()=>{const h=hy();return h?G.cities.find(c=>c.id===h.bell):null};
 function verseRate(){const g=goldId();const gs=g>=0?G.shards.filter(s=>s.holder===g).length:0;
   const against=G.shards.filter(s=>s.holder>=0&&s.holder!==g&&s.holder!==WILD&&singing(s)).length;
   let v=1;const why=['+1 each turn'];if(gs>=2){v++;why.push(`+1: the Cantors hold ${gs} shards`)}if(against>=3){v--;why.push(`-1: ${against} shards sing against them`)}
-  const ct=bellCity();if(ct&&HY.siegeStop&&G.units.some(u=>u.owner!==ct.owner&&u.owner!==WILD&&!UT[u.type].civ&&dist(u.c,u.r,ct.c,ct.r)<=HY.siegeStop)){v=0;why.length=0;why.push(`troops within ${HY.siegeStop} tiles of the Bell drown out the singers`)}
+  const ct=bellCity();if(ct&&HY.siegeStop&&G.units.some((u     )=>u.owner!==ct.owner&&u.owner!==WILD&&!UT[u.type].civ&&dist(u.c,u.r,ct.c,ct.r)<=HY.siegeStop)){v=0;why.length=0;why.push(`troops within ${HY.siegeStop} tiles of the Bell drown out the singers`)}
   return{v:Math.max(0,v),why}}
 function begin(){const g=goldId();if(g<0||!alive(g))return false;
   const mine=G.cities.filter(c=>c.owner===g&&c.rooted);if(!mine.length)return false;
@@ -57,11 +57,11 @@ function silence(by,how){const h=hy();if(!h||h.end!=null)return;h.end=G.turn;h.b
   if(g>=0)for(const ct of G.cities)if(ct.owner===g&&ct.id!==h.bell)ct.pop=Math.max(1,ct.pop-2);
   climDirty=true}
 // The singers fill the Bell hearth: no troops can stand in it while the Hymn is sung. Any that are there step outside.
-function clearBell(ct ){ct=ct||bellCity();if(!ct)return;const u=unitAt(ct.c,ct.r);if(!u||u.owner!==ct.owner)return;
+function clearBell(ct      ){ct=ct||bellCity();if(!ct)return;const u=unitAt(ct.c,ct.r);if(!u||u.owner!==ct.owner)return;
   const out=nbrs(ct.c,ct.r).filter(([a,b])=>passable(a,b)&&!unitAt(a,b)&&!cityAt(a,b)).concat(within(ct.c,ct.r,2).filter(([a,b])=>passable(a,b)&&!unitAt(a,b)&&!cityAt(a,b)));
   if(out.length){u.c=out[0][0];u.r=out[0][1];u.fort=true;u.path=[]}else G.units.splice(G.units.indexOf(u),1)}
 // The Bell cracks as the Hymn goes on: its integrity can be at most maxHp*(1-crack*verses/need), so the last verses are the time to strike.
-const bellCap=(ct,h)=>Math.max(4,Math.round(cityMaxHp(ct)*(1-HY.crack*h.v/h.need)));
+const bellCap=(ct     ,h)=>Math.max(4,Math.round(cityMaxHp(ct)*(1-HY.crack*h.v/h.need)));
 // Before the Hymn: roll for its start (only from HY.from on; nothing is stored until it begins).
 function maybeBegin(){if(G.over)return;const th=G.x&&G.x.thaw;const lo=th?th.from+HY.thawFrom:HY.from,hi=th?th.from+HY.thawTo:HY.to;
   if(G.turn<lo)return;if(G.turn<hi&&Math.random()>=HY.chance)return;begin()}
@@ -80,18 +80,18 @@ const _aiTurn=aiTurn;
 window.aiTurn=function(p){const r=_aiTurn.apply(this,arguments);try{if(singingNow()&&isGold(p))clearBell()}catch(e){}return r};
 // The Bell hearth stays where it is while it sings.
 const _aiHearth=aiHearth;
-window.aiHearth=function(ct){if(ct.bell&&singingNow()&&ct.rooted)return;return _aiHearth(ct)};
+window.aiHearth=function(ct     ){if(ct.bell&&singingNow()&&ct.rooted)return;return _aiHearth(ct)};
 const _uproot=uproot;
-window.uproot=function(ct){if(ct&&ct.bell&&singingNow()){if(ct.owner===0&&!QUIET)toast('The Bell cannot move while the Hymn is sung.');return}return _uproot.apply(this,arguments)};
+window.uproot=function(ct     ){if(ct&&ct.bell&&singingNow()){if(ct.owner===0&&!QUIET)toast('The Bell cannot move while the Hymn is sung.');return}return _uproot.apply(this,arguments)};
 // The other crews' AI sends part of its army against the Bell while the Hymn is sung.
 const _aiMil=aiMil;
-window.aiMil=function(u,jobs){const h=hy();
+window.aiMil=function(u     ,jobs){const h=hy();
   if(h&&h.end==null&&!isGold(u.owner)&&u.owner!==WILD&&G.players[u.owner]&&G.players[u.owner].ai&&!UT[u.type].civ&&UT[u.type].atk>0&&u.type!=='outrider'&&u.job==null&&u.hp>4&&u.id%HY.host!==0){
     const ct=bellCity();const here=cityAt(u.c,u.r);
     if(ct&&!(here&&here.owner===u.owner)&&dist(u.c,u.r,ct.c,ct.r)<=HY.reach){
       if(hymnStrike(u,ct))return;if(aiTryAttack(u,1.05))return;if(dist(u.c,u.r,ct.c,ct.r)===1){u.fort=true;return}
       // march on the Bell, or on the nearest of its guards if the way to it is shut
-      const tg=[ct].concat(G.units.filter(o=>o.owner===ct.owner&&dist(o.c,o.r,ct.c,ct.r)<=HY.siegeR)).sort((a,b)=>dist(u.c,u.r,a.c,a.r)-dist(u.c,u.r,b.c,b.r));
+      const tg=([ct]                 ).concat(G.units.filter(o=>o.owner===ct.owner&&dist(o.c,o.r,ct.c,ct.r)<=HY.siegeR)).sort((a,b)=>dist(u.c,u.r,a.c,a.r)-dist(u.c,u.r,b.c,b.r));
       for(const t of tg.slice(0,3))if(goTo(u,t.c,t.r,true)){if(!hymnStrike(u,ct))aiTryAttack(u,1.05);return}
       // ...or on any open ground close to it
       const near=within(ct.c,ct.r,HY.siegeR).filter(([a,b])=>passable(a,b)&&!unitAt(a,b)&&!cityAt(a,b)).sort((p,q)=>dist(u.c,u.r,p[0],p[1])-dist(u.c,u.r,q[0],q[1]));
@@ -100,15 +100,15 @@ window.aiMil=function(u,jobs){const h=hy();
 // While they sing, the Cantors around the Bell hold less firm, and the Bell's walls shake with the hymn.
 const nearBell=(c,r)=>{const h=hy();return!!(h&&h.end==null&&dist(c,r,h.c,h.r)<=2)};
 const _defStrength=defStrength;
-window.defStrength=function(d,ct){let v=_defStrength.apply(this,arguments);try{if(d&&isGold(d.owner)&&nearBell(d.c,d.r))v*=HY.singers}catch(e){}return v};
+window.defStrength=function(d,ct     ){let v=_defStrength.apply(this,arguments);try{if(d&&isGold(d.owner)&&nearBell(d.c,d.r))v*=HY.singers}catch(e){}return v};
 const _cityStrength=cityStrength;
-window.cityStrength=function(ct){let v=_cityStrength.apply(this,arguments);try{if(ct&&ct.bell&&singingNow())v*=HY.walls}catch(e){}return v};
+window.cityStrength=function(ct     ){let v=_cityStrength.apply(this,arguments);try{if(ct&&ct.bell&&singingNow())v*=HY.walls}catch(e){}return v};
 // ...and they do not rest: Cantor units around the Bell don't heal while the Hymn is sung.
 const _endTurn=endTurn;
 window.endTurn=function(){let keep=null;try{if(singingNow()){keep=new Map();for(const u of G.units)if(isGold(u.owner)&&nearBell(u.c,u.r))keep.set(u,u.hp)}}catch(e){}
   const r=_endTurn.apply(this,arguments);if(keep)for(const[u,hp]of keep)if(u.hp>hp)u.hp=hp;return r};
 // Near the Bell the AI presses the siege against the Cantors even at poor odds (the Hymn will not wait), the Bell first.
-function hymnStrike(u,ct){if(u.moves<=0||dist(u.c,u.r,ct.c,ct.r)>HY.siegeR)return false;let best=null,bo=0;
+function hymnStrike(u     ,ct     ){if(u.moves<=0||dist(u.c,u.r,ct.c,ct.r)>HY.siegeR)return false;let best=null,bo=0;
   for(const[c,r]of nbrs(u.c,u.r)){const d=unitAt(c,r),x=cityAt(c,r);if(!(x===ct||(d&&d.owner===ct.owner)))continue;if(!hostile(u.owner,ct.owner))continue;
     let o=odds(u,c,r);if(x===ct&&!d)o*=2;if(o>bo){bo=o;best=[c,r]}}
   if(best&&bo>=HY.siege){attack(u,best[0],best[1]);return true}return false}
@@ -159,13 +159,13 @@ function freeNear(c,r){return within(c,r,2).filter(([a,b])=>!(a===c&&b===r)&&pas
 function setupThaw(){
   const T0=THAW.from;G.turn=T0;if(!G.x)G.x={wx:[]};G.x.thaw={from:T0,end:T0+THAW.len};
   const np=NPl(),caps=[];
-  for(let p=0;p<np;p++){const w=G.units.find(u=>u.owner===p&&u.type==='wayfarer');G.units=G.units.filter(u=>u.owner!==p||u===w);if(w)caps[p]=foundCity(w)}
+  for(let p=0;p<np;p++){const w=G.units.find((u     )=>u.owner===p&&u.type==='wayfarer');G.units=G.units.filter((u     )=>u.owner!==p||u===w);if(w)caps[p]=foundCity(w)}
   const LIST=['workshop','granary','pier','lanternhouse','forge','kiln','herbs','market','terraces','pump','stockade','drillyard','loom','observatory'];
   for(let p=0;p<np;p++){const x=R.X(p);for(const k of['stone','measures','furrow','charts'])if(!x.tech.includes(k))x.tech.push(k);x.lore=THAW.lore;x.xp=THAW.xp;x.rank=3;x.rdec=null}
   for(let k=1;k<3;k++)for(let p=0;p<np;p++){const cap=caps[p];if(!cap)continue;
     const b=bestSite(p,cap.c,cap.r,6,G.turn+6,null,null);if(!b)continue;const w=addUnit(p,'wayfarer',b.at[0],b.at[1]);foundCity(w)}
   for(let p=0;p<np;p++){const P=G.players[p];const mine=G.cities.filter(c=>c.owner===p).sort((a,b)=>(b.cap?1:0)-(a.cap?1:0));
-    mine.forEach((ct,i)=>{ct.pop=THAW.pops[i]||3;ct.rootedAt=T0-30;ct.founded=T0-40;ct.prod=10;
+    mine.forEach((ct     ,i)=>{ct.pop=THAW.pops[i]||3;ct.rootedAt=T0-30;ct.founded=T0-40;ct.prod=10;
       for(let n=0;n<(THAW.gw[i]||1);n++){const opts=buildOptions(ct);const b=LIST.find(k=>opts.includes(k)&&!ct.b.includes(k));if(!b)break;ct.b.push(b)}
       ct.hp=cityMaxHp(ct);const g=addUnit(p,'warden',ct.c,ct.r);g.fort=true});
     const cap=mine[0];if(cap){const opts=buildOptions(cap);const ty=opts.includes('lancer')?'lancer':'warden';const sp=freeNear(cap.c,cap.r);
@@ -180,7 +180,7 @@ function setupThaw(){
   // In a late world the Cantors have been up for a long while too: a grown crew of three hearths.
   try{const g=goldId();if(g>=0){const TG=THAW.gold;const vault=G.cities.find(c=>c.owner===g&&c.cap);
     if(vault){const b=bestSite(g,vault.c,vault.r,5,G.turn+6,null,null);if(b)foundCity(addUnit(g,'wayfarer',b.at[0],b.at[1]))}
-    G.cities.filter(c=>c.owner===g).sort((a,b)=>(b.cap?1:0)-(a.cap?1:0)).forEach((ct,i)=>{ct.pop=TG.pops[i]||3;ct.gilt=true;ct.rootedAt=T0-30;
+    G.cities.filter(c=>c.owner===g).sort((a,b)=>(b.cap?1:0)-(a.cap?1:0)).forEach((ct     ,i)=>{ct.pop=TG.pops[i]||3;ct.gilt=true;ct.rootedAt=T0-30;
       for(let n=0;n<(TG.gw[i]||1);n++){const opts=buildOptions(ct);const k=LIST.find(k=>opts.includes(k)&&!ct.b.includes(k));if(!k)break;ct.b.push(k)}ct.hp=cityMaxHp(ct)});
     if(vault){const sp=freeNear(vault.c,vault.r);TG.units.forEach((t,i)=>{if(sp[i])addUnit(g,t,sp[i][0],sp[i][1])})}
     const x=R.X(g);if(x){x.xp=TG.xp;x.rank=3;x.rdec=0}updTerritory()}}catch(e){console.warn(e)}
@@ -196,7 +196,7 @@ window.newGame=function(){const r=_newGame.apply(this,arguments);try{if(G&&G.opt
 const _showEnd=showEnd;
 window.showEnd=function(){_showEnd.apply(this,arguments);try{const o=G.over;if(!o||QUIET||G.players[0].ai)return;const p=$id('sheet')&&$id('sheet').querySelector('p');if(!p)return;
   if(o.how==='stillness')p.innerHTML=`The Gilded Cantors sang the Second Hymn to its last verse. The shards fell silent one by one, the dusk band froze where it stood, and Kessa is still now for good. Down in their Vault the Cantors will wait out the endless night, as they waited out the first one. No crew outlasts the Stillness.`;
-  else if(o.how==='score'&&G.x&&G.x.thaw)p.innerHTML=typeof scoreStory==='function'?'The Last Thaw is over. '+scoreStory(o,G.x.thaw.end):`The Last Thaw is over: turn ${G.x.thaw.end} has passed. Final scores: ${G.players.map(Q=>`${Q.id?FN[Q.id]:'you'} ${score(Q.id)}`).join(', ')}.`}catch(e){}};
+  else if(o.how==='score'&&G.x&&G.x.thaw)p.innerHTML=typeof scoreStory==='function'?'The Last Thaw is over. '+scoreStory(o,G.x.thaw.end):`The Last Thaw is over: turn ${G.x.thaw.end} has passed. Final scores: ${G.players.map((Q       )=>`${Q.id?FN[Q.id]:'you'} ${score(Q.id)}`).join(', ')}.`}catch(e){}};
 
 // ================= screens =================
 const art=k=>typeof window.dmEventArt==='function'?(window.dmEventArt(k)||''):'';

@@ -65,7 +65,7 @@ function strike(){
   S.news.unshift(`It struck ${was==='Glimmer Sea'?'the Glimmer Sea and raised new land from it':'the '+was}. The land within 2 tiles is now crater and ashfall, and the land around it has changed.`);
   // every crew
   for(let p=0;p<NPl();p++){const Q=G.players[p];if(!alive(p))continue;const key=fk(p),R=CREW[key]||{};
-    let d=99;for(const o of G.cities.concat(G.units))if(o.owner===p)d=Math.min(d,dist(c0,r0,o.c,o.r));
+    let d=99;for(const o of (G.cities                 ).concat(G.units))if(o.owner===p)d=Math.min(d,dist(c0,r0,o.c,o.r));
     const tier=d<=6?2:d<=12?1:0;
     Q.sky={perO:R.perO||0,perL:R.perL||0,dugO:R.dugO||0,dugL:R.dugL||0,capO:tier>=1?1:0,capL:tier===2?1:0,dust:R.noDust?0:tier===2?2:1,lines:[]};
     const L=Q.sky.lines;
@@ -88,7 +88,7 @@ window.tickEvent=function(){_tickEvent();try{if(proper()&&G.turn===STRIKE_TURN&&
 
 // ---------- yields ----------
 const _cityYield=cityYield;
-window.cityYield=function(ct){const y=_cityYield(ct);const Q=G&&G.players[ct.owner];if(!ct.rooted||!Q||!Q.sky)return y;const s=Q.sky;let f=0,o=s.perO+(dugIn(ct)?s.dugO:0),l=s.perL+(dugIn(ct)?(s.dugL||0):0);
+window.cityYield=function(ct     ){const y=_cityYield(ct);const Q=G&&G.players[ct.owner];if(!ct.rooted||!Q||!Q.sky)return y;const s=Q.sky;let f=0,o=s.perO+(dugIn(ct)?s.dugO:0),l=s.perL+(dugIn(ct)?(s.dugL||0):0);
   if(ct.cap){o+=s.capO;l+=s.capL}
   if(veilOn()){l-=1;if(!dugIn(ct))f-=s.dust}
   y.f+=f;y.o=Math.max(0,y.o+o);y.l=Math.max(0,y.l+l);y.net+=f;return y};

@@ -190,7 +190,7 @@ kbd{font-family:var(--f-body);font-size:10px;font-weight:700;border:1px solid cu
 "use strict";
 // ================= Rules data =================
 let W=30,H=22;const SQ3=Math.sqrt(3),HS=30,PAD=14;
-const TER                   ={
+const TER                       ={
   sea:{n:'Glimmer Sea',f:1,o:0,l:0,m:99,d:1,col:'#8ebfee'},
   meadow:{n:'Mossmeadow',f:2,o:0,l:0,m:1,d:1,col:'#cbe98f'},
   grove:{n:'Puffwood',f:1,o:1,l:0,m:2,d:1.25,col:'#7fcf98'},
@@ -207,7 +207,7 @@ const ZONES={
   sun:{n:'Sunward',cls:'z-sun',d:'Warm and bright. Normal yields.'},
   scorch:{n:'Scorched dayside',cls:'z-scorch',d:'No food grows, +1 lumen. Units here lose 1 health a turn.'},
 };
-const UT={
+const UT                        ={
   wayfarer:{n:'Wayfarers',atk:0,def:1,mv:2,sight:2,cost:24,civ:1,d:'Raise a new hearth. Costs the parent hearth 1 population.'},
   outrider:{n:'Outrider',atk:1,def:1,mv:3,sight:3,cost:10,d:'Fast scout, good at reaching shards first.'},
   warden:{n:'Warden',atk:3,def:3,mv:2,sight:2,cost:16,d:'Steady guard and shard keeper.'},
@@ -217,7 +217,7 @@ const UT={
   caravan:{n:'Caravan',atk:0,def:1,mv:2,sight:2,cost:18,civ:1,d:'Opens a trade road between two of your rooted hearths 3 or more tiles apart. It starts from the hearth that trained it, or from any hearth where it loads up on the way.'},
   grazer:{n:'Moonmoth Herd',atk:3,def:4,mv:2,sight:2,cost:0,wild:1,d:'Native grazers that drift with the twilight. Calm unless crowded by hearths or troops. Hunting one gives lumen and ore.'},
 };
-const BLD={
+const BLD                        ={
   granary:{n:'Granary Pit',cost:20,kind:'ground',y:{f:2},d:'+2 food'},
   workshop:{n:'Workshop',cost:24,kind:'ground',y:{o:2},d:'+2 ore'},
   lanternhouse:{n:'Lantern House',cost:22,kind:'ground',y:{l:2},d:'+2 lumen'},
@@ -238,7 +238,7 @@ const BLD={
   forge:{n:'Forge Tent',cost:26,kind:'craft',card:'forge',y:{o:2},d:'+2 ore'},
   loom:{n:'Star Loom',cost:22,kind:'craft',card:'loom',y:{l:2},d:'+2 lumen'},
 };
-const bsum=(ct,k)=>ct.b.reduce((a,b)=>a+((BLD[b]&&BLD[b].y[k])||0),0)+(k==='def'&&ct.call==='arms'?3:0);
+const bsum=(ct     ,k)=>ct.b.reduce((a,b)=>a+((BLD[b]&&BLD[b].y[k])||0),0)+(k==='def'&&ct.call==='arms'?3:0);
 const CARDS={
   lancer:{n:'Resonant Blades',k:'Unit',d:'Hearths can train Lancers: attack 6.'},
   bulwark:{n:'Stone Song',k:'Unit',d:'Hearths can train Bulwarks: defense 7.'},
@@ -528,9 +528,9 @@ function bldSVG(k,cls ){const art=BART[k];if(!art)return'';const craft=BLD[k]&&B
   return artWrap(`<svg class="art-fb" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a1a30" stop-opacity=".35"/></linearGradient></defs><g filter="url(#dmPastelS)"><rect width="64" height="64" fill="url(#${id})"/>${pastelStrokes(k,64,sky)}<path d="M0 50 Q32 44 64 50 V64 H0Z" fill="${craft?'#b9b1d2':'#a9c38a'}"/><ellipse cx="34" cy="50" rx="22" ry="4" fill="#4a3a40" opacity=".22" filter="url(#dmSoft2)"/><g stroke-opacity=".55">${art}</g><rect width="64" height="64" fill="url(#${id}l)" style="mix-blend-mode:soft-light"/><path d="M0 52 Q32 47 64 52" stroke="#fff" stroke-width="2" opacity=".25" fill="none"/></g><rect width="64" height="64" filter="url(#dmGrain)" opacity=".2"/></svg>`,cls||'bic',`buildings/${k}.webp`)}
 
 // ================= State =================
-let G=null;
+let G     =null;
 const ui={confirm:null,sel:null,city:null,tile:null,hover:null,reach:null,path:null,cam:{x:0,y:0,z:1},fx:[]};
-function mkPlayer(id,name)    {return{id,name,leader:id?Math.floor(Math.random()*3):(OPT.lead==='random'||OPT.lead==null||OPT.fac==='random'?Math.floor(Math.random()*3):+OPT.lead),seen:{},log:[],innate:FACTION[id].innate.slice(),cards:[],draft:null,picks:0,lum:0,exp:new Array(W*H).fill(0),vis:new Array(W*H).fill(0),ni:0,choir:0,ai:id!==0,knowsCap:false}}
+function mkPlayer(id,name)       {return{id,name,leader:id?Math.floor(Math.random()*3):(OPT.lead==='random'||OPT.lead==null||OPT.fac==='random'?Math.floor(Math.random()*3):+OPT.lead),seen:{},log:[],innate:FACTION[id].innate.slice(),cards:[],draft:null,picks:0,lum:0,exp:new Array(W*H).fill(0),vis:new Array(W*H).fill(0),ni:0,choir:0,ai:id!==0,knowsCap:false}}
 function newGame(seed,order ){applyOpt(OPT);if(order)applyOrder(order);else{let f=FKEYS.indexOf(OPT.fac);if(f<0)f=Math.floor(Math.random()*NFAC);const rest=[0,1,2,3].filter(i=>i!==f);for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}applyOrder([f,...rest])}
   let m=null,s=seed;for(let i=0;i<80&&!m;i++){m=genMap(s,1+OPT.rivals);if(!m)s=(s*31+7)>>>0}
   G={v:6,seed:s,ph:0.06,turn:1,tiles:m.tiles,shards:m.shards,units:[],cities:[],nid:1,over:null,players:FN.slice(0,1+OPT.rivals).map((n,i)=>mkPlayer(i,n)),opt:Object.assign({},OPT),routes:[],dip:{},order:FORDER.slice(),buffs:[]};
@@ -539,17 +539,17 @@ function newGame(seed,order ){applyOpt(OPT);if(order)applyOrder(order);else{let 
   spawnWild(5,5);for(let p=0;p<NPl();p++)updVis(p);terrainDirty=true;climDirty=true}
 const T=(c,r)=>G.tiles[idx(c,r)];
 const passable=(c,r)=>TER[T(c,r).t].m<99;
-const unitAt=(c,r)=>G.units.find(u=>u.c===c&&u.r===r);
+const unitAt=(c,r)=>G.units.find((u     )=>u.c===c&&u.r===r);
 const cityAt=(c,r)=>G.cities.find(x=>x.c===c&&x.r===r);
 const shardAt=(c,r)=>G.shards.find(s=>s.c===c&&s.r===r);
-const unitById=id=>G.units.find(u=>u.id===id);
+const unitById=id=>G.units.find((u     )=>u.id===id);
 const cityById=id=>G.cities.find(x=>x.id===id);
 const has=(p,k)=>{const P=G.players[p];return!!P&&(P.cards.includes(k)||P.innate.includes(k))};
-function addUnit(p,type,c,r){const u    ={id:G.nid++,owner:p,type,c,r,hp:10,moves:UT[type].mv,path:[],fort:false,skip:false,acted:false};G.units.push(u);return u}
+function addUnit(p,type,c,r){const u     ={id:G.nid++,owner:p,type,c,r,hp:10,moves:UT[type].mv,path:[],fort:false,skip:false,acted:false};G.units.push(u);return u}
 function log(msg,p             =0,cls ,keys ){if(p!==0&&p!=='all')return;
-  if(p==='all'){G.players.forEach((Q,h)=>{if(Q.ai)return;if(keys&&!keys.some(k=>Q.vis[k]))return;pushLog(Q,typeof msg==='function'?msg(h):msg,cls)});if(cls==='alert'&&!G.players[0].ai&&(!keys||keys.some(k=>G.players[0].vis[k])))sfx('alert');return}
+  if(p==='all'){G.players.forEach((Q       ,h)=>{if(Q.ai)return;if(keys&&!keys.some(k=>Q.vis[k]))return;pushLog(Q,typeof msg==='function'?msg(h):msg,cls)});if(cls==='alert'&&!G.players[0].ai&&(!keys||keys.some(k=>G.players[0].vis[k])))sfx('alert');return}
   if(cls==='alert'&&!G.players[0].ai)sfx('alert');pushLog(G.players[0],typeof msg==='function'?msg(0):msg,cls)}
-function pushLog(Q,msg,cls ){Q.log=Q.log||[];Q.log.push({t:G.turn,msg,cls});if(Q.log.length>40)Q.log.shift();if(Q===G.players[0])renderLog()}
+function pushLog(Q       ,msg,cls ){Q.log=Q.log||[];Q.log.push({t:G.turn,msg,cls});if(Q.log.length>40)Q.log.shift();if(Q===G.players[0])renderLog()}
 // Names as seen by viewer h: 'Your' for their own side, the crew's short name otherwise.
 const yr=(p,h)=>p===h?'Your':p===WILD?'Wild':SHN[FORDER[p]];
 const th=(p,h)=>p===h?'you':p===WILD?'the wild':THEN[FORDER[p]];
@@ -573,8 +573,8 @@ function tileYield(t,p,turn=G.turn){const B=TER[t.t];let f=B.f,o=B.o,l=B.l;
   if(z==='night'&&f>0&&evAt(turn)==='longfrost')f--;
   if(harsh(z)){f=p>=0&&has(p,'cloaks')?Math.min(f,1):0;if(z==='scorch')l++}
   return{f,o,l,z}}
-function centerYield(ct,turn=G.turn){const y=tileYield(T(ct.c,ct.r),ct.owner,turn);return{f:harsh(y.z)&&!dugIn(ct)?Math.min(1,y.f+1):Math.max(2,y.f+1),o:y.o+2,l:y.l+1}}
-function cityYield(ct){
+function centerYield(ct     ,turn=G.turn){const y=tileYield(T(ct.c,ct.r),ct.owner,turn);return{f:harsh(y.z)&&!dugIn(ct)?Math.min(1,y.f+1):Math.max(2,y.f+1),o:y.o+2,l:y.l+1}}
+function cityYield(ct     ){
   if(!ct.rooted)return{f:0,o:0,l:0,worked:[],net:-1};
   const cy=centerYield(ct);let f=cy.f,o=cy.o,l=cy.l;const worked=[idx(ct.c,ct.r)];const cands=[];
   for(const t of G.tiles){if(t.city!==ct.id||(t.c===ct.c&&t.r===ct.r))continue;const u=unitAt(t.c,t.r);if(u&&u.owner!==ct.owner)continue;if(t.t==='peaks')continue;
@@ -586,8 +586,8 @@ function cityYield(ct){
   const rg=routeYield(ct);o+=rg;l+=rg;if(ct.fresh>G.turn){const n=fk(ct.owner)==='nomad'?2:1;f+=2;o+=n;l+=n}for(const bf of G.buffs||[])if(bf.ct===ct.id&&bf.until>=G.turn){if(bf.k==='f')f+=bf.v;if(bf.k==='o')o+=bf.v;if(bf.k==='l')l+=bf.v}if(ct.vein)l+=1;if(bsum(ct,'spire'))l+=G.shards.filter(x=>x.holder===ct.owner).length;const cb=3+Math.floor(ct.pop/3);if(ct.call==='farm')f+=cb;if(ct.call==='lore')l+=cb;
   return{f,o,l,worked,net:f-ct.pop*2}}
 const growNeed=(pop,p)=>Math.round((6+pop*5)*(has(p,'marrow')?0.75:1));
-const cityMaxHp=ct=>20+bsum(ct,'hp');
-const depth=ct=>ct.rooted?Math.min(3,Math.floor((G.turn-(ct.rootedAt||0))/ROOTI(ct.owner))):0;
+const cityMaxHp=(ct     )=>20+bsum(ct,'hp');
+const depth=(ct     )=>ct.rooted?Math.min(3,Math.floor((G.turn-(ct.rootedAt||0))/ROOTI(ct.owner))):0;
 const hmoves=p=>(has(p,'sledges')?3:2)+(ab(p,'wind')?1:0)-(fk(p)==='delver'?1:0);
 const CALLS={
   farm:{n:'Farmers',d:'+3 food, and +1 more for every 3 population.'},
@@ -595,34 +595,34 @@ const CALLS={
   arms:{n:'Soldiers',d:'Units cost 25% less ore here and start fully fortified. +3 defense.'},
 };
 const CALL_DEPTH=2;
-const itemCost=(it,ct)=>{const o=ct?ct.owner:-1;if(UT[it])return Math.round(UT[it].cost*(ct&&ct.call==='arms'?0.75:1)*(ct&&bsum(ct,'drill')?0.8:1)*(ab(o,'drill')?0.9:1)*(it==='caravan'&&ab(o,'kin')?0.5:1));return Math.round(BLD[it].cost*(BLD[it].kind==='ground'&&ab(o,'steady')?0.9:1)*(BLD[it].kind==='ground'&&fk(o)==='compact'?0.85:1))};
-const dugIn=ct=>ct.rooted&&ct.b.includes('delve');
-const roadCap=ct=>2+(ct.b.includes('serai')?1:0);
+const itemCost=(it,ct     )=>{const o=ct?ct.owner:-1;if(UT[it])return Math.round(UT[it].cost*(ct&&ct.call==='arms'?0.75:1)*(ct&&bsum(ct,'drill')?0.8:1)*(ab(o,'drill')?0.9:1)*(it==='caravan'&&ab(o,'kin')?0.5:1));return Math.round(BLD[it].cost*(BLD[it].kind==='ground'&&ab(o,'steady')?0.9:1)*(BLD[it].kind==='ground'&&fk(o)==='compact'?0.85:1))};
+const dugIn=(ct     )=>ct.rooted&&ct.b.includes('delve');
+const roadCap=(ct     )=>2+(ct.b.includes('serai')?1:0);
 const itemName=it=>UT[it]?UT[it].n:BLD[it].n;
-const insightCost=P=>Math.round((16+P.picks*9)*(fk(P.id)==='compact'?0.75:1));
+const insightCost=(P       )=>Math.round((16+P.picks*9)*(fk(P.id)==='compact'?0.75:1));
 function shardLum(p){const n=G.shards.filter(s=>s.holder===p).length;const shared=G.shards.filter(s=>s.holder>=0&&s.holder!==p&&rel(p,s.holder)==='pact').length;return n*(2+(has(p,'choir')?3:0)+(ab(p,'tithe')?2:0))+shared*2}
 function lumenRate(p){let l=shardLum(p);const e=evAt(G.turn);for(const ct of G.cities)if(ct.owner===p){l+=cityYield(ct).l;if(e==='flare'&&ct.rooted)l+=2}return e==='aurora'?Math.round(l*1.5):l}
-function buildOptions(ct,all ){const p=ct.owner,o=[];for(const k in UT)if(!UT[k].wild&&(!UT[k].card||has(p,UT[k].card)))o.push(k);for(const k in BLD){const B=BLD[k];if(B.card&&!has(p,B.card))continue;if(B.need==='sea'&&!G.tiles.some(t=>t.city===ct.id&&t.t==='sea'))continue;if(B.kind==='ground'&&!ct.rooted&&k==='delve')continue;if(ct.b.includes(k))continue;if(!all&&B.pop&&ct.pop<B.pop)continue;o.push(k)}return o}
-function uproot(ct){breakRoutes(ct,'broke when it uprooted');ct.seed=depth(ct)>=2?1:0;ct.lastSite=[ct.c,ct.r];{const Q=G.players[ct.owner];if(Q)Q.uproots=(Q.uproots||0)+1}ct.salvage=(ct.salvage||0)+Math.round(ct.b.filter(b=>BLD[b].kind==='ground').reduce((a,b)=>a+BLD[b].cost,0)*0.4);if(ct.call&&ct.owner===0)log(`${ct.name} uprooted: its ${CALLS[ct.call].n.toLowerCase()} return to ordinary work.`);ct.call=null;const lost=ct.b.filter(b=>BLD[b].kind==='ground');ct.b=ct.b.filter(b=>BLD[b].kind!=='ground');ct.hp=Math.min(ct.hp,cityMaxHp(ct));if(ct.build&&BLD[ct.build]&&BLD[ct.build].kind==='ground'){ct.build=null;ct.prod=Math.floor(ct.prod/2)}ct.rooted=false;ct.moves=hmoves(ct.owner);ct.warned=false;updTerritory();return lost}
+function buildOptions(ct     ,all ){const p=ct.owner,o=[];for(const k in UT)if(!UT[k].wild&&(!UT[k].card||has(p,UT[k].card)))o.push(k);for(const k in BLD){const B=BLD[k];if(B.card&&!has(p,B.card))continue;if(B.need==='sea'&&!G.tiles.some(t=>t.city===ct.id&&t.t==='sea'))continue;if(B.kind==='ground'&&!ct.rooted&&k==='delve')continue;if(ct.b.includes(k))continue;if(!all&&B.pop&&ct.pop<B.pop)continue;o.push(k)}return o}
+function uproot(ct     ){breakRoutes(ct,'broke when it uprooted');ct.seed=depth(ct)>=2?1:0;ct.lastSite=[ct.c,ct.r];{const Q=G.players[ct.owner];if(Q)Q.uproots=(Q.uproots||0)+1}ct.salvage=(ct.salvage||0)+Math.round(ct.b.filter(b=>BLD[b].kind==='ground').reduce((a,b)=>a+BLD[b].cost,0)*0.4);if(ct.call&&ct.owner===0)log(`${ct.name} uprooted: its ${CALLS[ct.call].n.toLowerCase()} return to ordinary work.`);ct.call=null;const lost=ct.b.filter(b=>BLD[b].kind==='ground');ct.b=ct.b.filter(b=>BLD[b].kind!=='ground');ct.hp=Math.min(ct.hp,cityMaxHp(ct));if(ct.build&&BLD[ct.build]&&BLD[ct.build].kind==='ground'){ct.build=null;ct.prod=Math.floor(ct.prod/2)}ct.rooted=false;ct.moves=hmoves(ct.owner);ct.warned=false;updTerritory();return lost}
 const ROOTI=p=>has(p,'roots')?6:fk(p)==='delver'?11:12, FRESH=15;
-function rootHere(ct){ct.rooted=true;ct.rootedAt=G.turn-(ct.seed||0)*ROOTI(ct.owner);ct.seed=0;ct.path=[];ct.moves=0;ct.target=null;
+function rootHere(ct     ){ct.rooted=true;ct.rootedAt=G.turn-(ct.seed||0)*ROOTI(ct.owner);ct.seed=0;ct.path=[];ct.moves=0;ct.target=null;
   const far=!ct.lastSite||dist(ct.lastSite[0],ct.lastSite[1],ct.c,ct.r)>=3;let msg=[];
   if(far&&!(ct.fresh>G.turn)){const n=ab(ct.owner,'frostlore')?25:FRESH;ct.fresh=G.turn+n;{const k=fk(ct.owner)==='nomad'?2:1;msg.push(`fresh ground: +2 food, +${k} ore, +${k} lumen for ${n} turns`)}}
   if(ct.salvage){ct.prod+=ct.salvage;msg.push(`${ct.salvage} ore of salvage unpacked`);ct.salvage=0}
   if(ct.owner===0&&msg.length)log(`${ct.name} puts down roots: ${msg.join(', ')}.`);updTerritory()}
-function canRoot(ct){const t=T(ct.c,ct.r);if(TER[t.t].m>=99)return'Cannot settle here';
+function canRoot(ct     ){const t=T(ct.c,ct.r);if(TER[t.t].m>=99)return'Cannot settle here';
   if(G.cities.some(x=>x!==ct&&dist(x.c,x.r,ct.c,ct.r)<3))return'Too close to another hearth';
   if(t.owner!==-1&&t.owner!==ct.owner)return'Inside foreign borders';return''}
-function foundCity(u){const p=u.owner,P=G.players[p];const name=NAMES[p][P.ni%NAMES[p].length]+(P.ni>=NAMES[p].length?' II':'');P.ni++;
-  const ct={id:G.nid++,owner:p,name,c:u.c,r:u.r,pop:ab(p,'forward')&&G.cities.some(x=>x.owner===p)?2:1,food:0,prod:0,build:null,b:[],hp:20,cap:!G.cities.some(x=>x.owner===p),founded:G.turn,rooted:true,rootedAt:G.turn,moves:0,path:[],warned:false,target:null};
+function foundCity(u     ){const p=u.owner,P=G.players[p];const name=NAMES[p][P.ni%NAMES[p].length]+(P.ni>=NAMES[p].length?' II':'');P.ni++;
+  const ct     ={id:G.nid++,owner:p,name,c:u.c,r:u.r,pop:ab(p,'forward')&&G.cities.some(x=>x.owner===p)?2:1,food:0,prod:0,build:null,b:[],hp:20,cap:!G.cities.some(x=>x.owner===p),founded:G.turn,rooted:true,rootedAt:G.turn,moves:0,path:[],warned:false,target:null};
   G.cities.push(ct);G.units.splice(G.units.indexOf(u),1);updTerritory();updVis(p);
   if(p===0)log(`${ct.name} is raised${ct.cap?' as your first hearth':''}.`);
   else log(`The ${FN[p]} raised a hearth: ${ct.name}.`,'all',undefined,[idx(ct.c,ct.r)]);return ct}
-function canFound(u){if(u.type!=='wayfarer')return'Only Wayfarers can raise hearths';const t=T(u.c,u.r);if(TER[t.t].m>=99)return'Cannot settle here';
+function canFound(u     ){if(u.type!=='wayfarer')return'Only Wayfarers can raise hearths';const t=T(u.c,u.r);if(TER[t.t].m>=99)return'Cannot settle here';
   if(G.cities.some(x=>dist(x.c,x.r,u.c,u.r)<3))return'Too close to another hearth';
   if(t.owner!==-1&&t.owner!==u.owner)return'Inside foreign borders';return''}
-function spawnSpot(ct){if(!unitAt(ct.c,ct.r))return[ct.c,ct.r];for(const[c,r]of nbrs(ct.c,ct.r))if(passable(c,r)&&!unitAt(c,r)&&!cityAt(c,r))return[c,r];return null}
-function complete(ct,it){
+function spawnSpot(ct     ){if(!unitAt(ct.c,ct.r))return[ct.c,ct.r];for(const[c,r]of nbrs(ct.c,ct.r))if(passable(c,r)&&!unitAt(c,r)&&!cityAt(c,r))return[c,r];return null}
+function complete(ct     ,it){
   if(UT[it]){if(it==='wayfarer'&&ct.pop<2)return false;const s=spawnSpot(ct);if(!s)return false;const u=addUnit(ct.owner,it,s[0],s[1]);u.moves=0;if(ct.call==='arms'&&!UT[it].civ)u.fort=true;u.home=ct.id;if(it==='wayfarer'){ct.pop--;updTerritory()}
     if(ct.owner===0){log(`${ct.name} trained ${UT[it].n}.`);sfx('train')}return true}
   ct.b.push(it);ct.hp+=BLD[it].y.hp||0;if(ct.owner===0){log(`${ct.name} built a ${BLD[it].n}.`);sfx('build')}return true}
@@ -657,7 +657,7 @@ const dkey=(a,b)=>a<b?a+'-'+b:b+'-'+a;
 function rel(a,b){if(a===b)return'self';if(a===WILD||b===WILD)return'war';const d=G.dip&&G.dip[dkey(a,b)];return d?d.s:'war'}
 const hostile=(a,b)=>a!==b&&rel(a,b)==='war';
 function isEnemyAt(p,c,r){const u=unitAt(c,r),ct=cityAt(c,r);return(u&&hostile(p,u.owner))||(ct&&hostile(p,ct.owner))}
-function findPath(u,tc,tr,{toAdj=false,known=null,hearth=false,road=false}={}){
+function findPath(u      ,tc,tr,{toAdj=false,known=null,hearth=false,road=false}={}){
   const start=idx(u.c,u.r),goal=idx(tc,tr),p=u.owner;const open=new Map([[start,0]]),g=new Map([[start,0]]),from=new Map();let it=0;
   while(open.size&&it++<3000){let cur=-1,bf=1e9;for(const[k,f]of open)if(f<bf){bf=f;cur=k}open.delete(cur);const cc=cur%W,cr=(cur/W)|0;
     if(toAdj?dist(cc,cr,tc,tr)<=1:cur===goal){const path=[];let k=cur;while(k!==start){path.unshift([k%W,(k/W)|0]);k=from.get(k)}return path}
@@ -669,39 +669,39 @@ function findPath(u,tc,tr,{toAdj=false,known=null,hearth=false,road=false}={}){
       const ng=g.get(cur)+(road?TER[t.t].m+(t.t==='fen'?.5:0):hearth?1:TER[t.t].m+(ou?1.5:0));
       if(!g.has(k)||ng<g.get(k)){g.set(k,ng);from.set(k,cur);open.set(k,ng+dist(nc,nr,tc,tr))}}}
   return null}
-function stepUnit(u){
+function stepUnit(u     ){
   while(u.moves>0&&u.path.length){const[nc,nr]=u.path[0];if(!passable(nc,nr)){u.path=[];break}
     const o=unitAt(nc,nr);if(o){if(o.owner!==u.owner)u.path=[];break}
     const oc=cityAt(nc,nr);if(oc&&oc.owner!==u.owner){u.path=[];break}
     u.c=nc;u.r=nr;u.moves=Math.max(0,u.moves-TER[T(nc,nr).t].m);u.path.shift();u.fort=false;u.acted=true;
     const t=T(nc,nr);if(t.ruin&&G.players[u.owner])ruin(u,t);updVis(u.owner);
     if(u.owner===0&&!G.players[0].ai&&u.path.length&&enemySpotted(u)){u.path=[];log(`${UT[u.type].n} halted: rival forces spotted.`);break}}}
-function stepHearth(ct){
+function stepHearth(ct     ){
   while(ct.moves>0&&ct.path.length){const[nc,nr]=ct.path[0];const o=unitAt(nc,nr),oc=cityAt(nc,nr);
     if(oc||(o&&o.owner!==ct.owner)||!passable(nc,nr)){ct.path=[];break}
     ct.c=nc;ct.r=nr;ct.moves--;ct.path.shift();const t=T(nc,nr);if(t.ruin){t.ruin=false;G.players[ct.owner].lum+=15;if(ct.owner===0)log(`${ct.name} picked through ark wreckage on the way. +15 lumen.`)}updVis(ct.owner)}}
-function enemySpotted(u){for(const[c,r]of within(u.c,u.r,2)){const o=unitAt(c,r);if(o&&hostile(u.owner,o.owner)&&UT[o.type].atk>0&&(!UT[o.type].wild||o.angry))return true}return false}
-function ruin(u,t){t.ruin=false;const p=u.owner,P=G.players[p];const roll=Math.random();
+function enemySpotted(u     ){for(const[c,r]of within(u.c,u.r,2)){const o=unitAt(c,r);if(o&&hostile(u.owner,o.owner)&&UT[o.type].atk>0&&(!UT[o.type].wild||o.angry))return true}return false}
+function ruin(u     ,t){t.ruin=false;const p=u.owner,P=G.players[p];const roll=Math.random();
   if(roll<0.35){P.lum+=20;if(p===0)log('Ark wreckage: recovered data cores. +20 lumen.')}
   else if(roll<0.6){const ct=nearestCity(p,u.c,u.r);if(ct){ct.prod+=20;if(p===0)log(`Ark wreckage: salvaged alloy sent to ${ct.name}. +20 ore.`)}else P.lum+=15}
   else if(roll<0.8){const s=nbrs(u.c,u.r).find(([c,r])=>passable(c,r)&&!unitAt(c,r)&&!cityAt(c,r));if(s){const n=addUnit(p,'warden',s[0],s[1]);n.moves=0;if(p===0)log('Ark wreckage: a stranded Warden squad joins you.')}else P.lum+=15}
   else{for(const[c,r]of within(u.c,u.r,5))P.exp[idx(c,r)]=1;if(p===0)log('Ark wreckage: an old survey map reveals the region.')}}
 function nearestCity(p,c,r){let b=null,bd=1e9;for(const ct of G.cities)if(ct.owner===p){const d=dist(c,r,ct.c,ct.r);if(d<bd){bd=d;b=ct}}return b}
-function reachable(u){const res=new Map();if(u.moves<=0||!G.players[u.owner])return res;const q=[[idx(u.c,u.r),0]];const best=new Map([[q[0][0],0]]);
+function reachable(u     ){const res=new Map();if(u.moves<=0||!G.players[u.owner])return res;const q=[[idx(u.c,u.r),0]];const best=new Map([[q[0][0],0]]);
   while(q.length){q.sort((a,b)=>a[1]-b[1]);const[k,cost]=q.shift();if(cost>=u.moves)continue;const c=k%W,r=(k/W)|0;
     for(const[nc,nr]of nbrs(c,r)){const nk=idx(nc,nr),t=G.tiles[nk];if(!G.players[u.owner].exp[nk]||TER[t.t].m>=99)continue;
       if(isEnemyAt(u.owner,nc,nr)){if(G.players[u.owner].vis[nk]&&!UT[u.type].civ&&k===idx(u.c,u.r))res.set(nk,'atk');continue}
       const o=unitAt(nc,nr);const nc2=cost+TER[t.t].m;if(!best.has(nk)||nc2<best.get(nk)){best.set(nk,nc2);if(!o)res.set(nk,'mv');q.push([nk,nc2])}}}
   return res}
-function hearthReach(ct){const res=new Map();if(ct.rooted||ct.moves<=0)return res;const seen=new Set([idx(ct.c,ct.r)]);let fr=[[ct.c,ct.r]];
+function hearthReach(ct     ){const res=new Map();if(ct.rooted||ct.moves<=0)return res;const seen=new Set([idx(ct.c,ct.r)]);let fr=[[ct.c,ct.r]];
   for(let s=0;s<ct.moves;s++){const nf=[];for(const[c,r]of fr)for(const[nc,nr]of nbrs(c,r)){const k=idx(nc,nr);if(seen.has(k))continue;seen.add(k);
     if(!G.players[0].exp[k]||!passable(nc,nr)||cityAt(nc,nr))continue;const o=unitAt(nc,nr);if(o&&o.owner!==ct.owner)continue;res.set(k,'mv');nf.push([nc,nr])}fr=nf}
   return res}
 
 // ================= Combat =================
-const hpf=u=>0.5+0.5*u.hp/10;
-function defStrength(d,ct){const t=T(d.c,d.r);let D=UT[d.type].def*hpf(d)*TER[t.t].d*(d.fort?1.25:1);if(shardAt(d.c,d.r))D*=1.2;if(ct)D*=1.4+(bsum(ct,'def')>0||(ct.rooted&&ab(ct.owner,'gates'))?0.5:0);return Math.max(D,0.3)}
-function cityStrength(ct){return(2+ct.pop*0.8+bsum(ct,'def')+(ct.rooted&&ab(ct.owner,'gates')?3:0))*(T(ct.c,ct.r).t==='ridge'?1.25:1)*(0.6+0.4*ct.hp/cityMaxHp(ct))*(ct.rooted?1:0.5)}
+const hpf=(u     )=>0.5+0.5*u.hp/10;
+function defStrength(d,ct     ){const t=T(d.c,d.r);let D=UT[d.type].def*hpf(d)*TER[t.t].d*(d.fort?1.25:1);if(shardAt(d.c,d.r))D*=1.2;if(ct)D*=1.4+(bsum(ct,'def')>0||(ct.rooted&&ab(ct.owner,'gates'))?0.5:0);return Math.max(D,0.3)}
+function cityStrength(ct     ){return(2+ct.pop*0.8+bsum(ct,'def')+(ct.rooted&&ab(ct.owner,'gates')?3:0))*(T(ct.c,ct.r).t==='ridge'?1.25:1)*(0.6+0.4*ct.hp/cityMaxHp(ct))*(ct.rooted?1:0.5)}
 function odds(a,c,r){const d=unitAt(c,r),ct=cityAt(c,r);const A=UT[a.type].atk*hpf(a);if(d)return A/defStrength(d,ct&&ct.owner===d.owner?ct:null);if(ct)return A/cityStrength(ct);return 0}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function attack(a,c,r){
@@ -722,7 +722,7 @@ function attack(a,c,r){
   for(let p=0;p<NPl();p++)updVis(p);checkEnd()}
 function huntReward(a){const P=G.players[a.owner];if(!P)return;P.lum+=12;const h=nearestCity(a.owner,a.c,a.r);if(h)h.prod+=8;if(a.owner===0)log(`The herd is hunted. +12 lumen${h?` and +8 ore for ${h.name}`:''}.`)}
 function moveIn(a,c,r){a.c=c;a.r=r;const t=T(c,r);if(t.ruin&&G.players[a.owner])ruin(a,t)}
-function capture(a,ct){const old=ct.owner;breakRoutes(ct,'was cut');moveIn(a,ct.c,ct.r);
+function capture(a,ct     ){const old=ct.owner;breakRoutes(ct,'was cut');moveIn(a,ct.c,ct.r);
   if(ct.pop<=1&&!ct.cap){G.cities.splice(G.cities.indexOf(ct),1);log(`${ct.name} was scattered to the winds.`,'all')}
   else{ct.owner=a.owner;ct.pop=Math.max(1,ct.pop-1);ct.build=null;ct.prod=0;ct.b=ct.b.filter(b=>!BLD[b].y.def);ct.hp=8;ct.cap=false;ct.rooted=true;ct.path=[];ct.target=null;
     log(h=>a.owner===h?`You took the hearth of ${ct.name}!`:`The ${FN[a.owner]} took ${ct.name}${old===h?' from you':''}!`,'all',a.owner!==0?'alert':'');if(!alive(old)&&old!==WILD)log(h=>old===h?'Your people have been scattered.':`The ${FN[old]} have been scattered.`,'all')}
@@ -730,15 +730,15 @@ function capture(a,ct){const old=ct.owner;breakRoutes(ct,'was cut');moveIn(a,ct.
 function fx(c,r,text,color){const p=center(c,r);ui.fx.push({x:p.x,y:p.y-10,text,color,t:performance.now()});kick()}
 
 // ================= End conditions =================
-function alive(p){return G.cities.some(c=>c.owner===p)||G.units.some(u=>u.owner===p&&u.type==='wayfarer')}
+function alive(p){return G.cities.some(c=>c.owner===p)||G.units.some((u     )=>u.owner===p&&u.type==='wayfarer')}
 function score(p){let s=0;for(const c of G.cities)if(c.owner===p)s+=5+c.pop*3+c.b.length*2;return s+G.players[p].cards.length*4+G.shards.filter(x=>x.holder===p).length*12}
 function checkEnd(){if(G.over){showEnd();return}
-  if(MP.on){const al=G.players.filter(Q=>alive(Q.id)).sort((a,b)=>score(b.id)-score(a.id));
+  if(MP.on){const al=G.players.filter((Q       )=>alive(Q.id)).sort((a,b)=>score(b.id)-score(a.id));
     if(al.length<=1)G.over={how:'conquest',who:al.length?al[0].id:-1};
-    else if(!al.some(Q=>!Q.ai))G.over={how:'conquest',who:al[0].id};
+    else if(!al.some((Q       )=>!Q.ai))G.over={how:'conquest',who:al[0].id};
     else if(G.turn>TURN_LIMIT)G.over={how:'score',who:al[0].id};
     if(G.over)showEnd();return}
-  if(!alive(0))G.over={win:false,how:'conquest'};else if(!G.players.slice(1).some(Q=>alive(Q.id)))G.over={win:true,how:'conquest'};else if(G.turn>TURN_LIMIT){const best=Math.max(...G.players.slice(1).map(Q=>score(Q.id)));G.over={win:score(0)>=best,how:'score'}}
+  if(!alive(0))G.over={win:false,how:'conquest'};else if(!G.players.slice(1).some((Q       )=>alive(Q.id)))G.over={win:true,how:'conquest'};else if(G.turn>TURN_LIMIT){const best=Math.max(...G.players.slice(1).map((Q       )=>score(Q.id)));G.over={win:score(0)>=best,how:'score'}}
   if(G.over)showEnd()}
 
 // ================= AI =================
@@ -748,14 +748,14 @@ function aiTurn(p){const P=G.players[p];
   if(G.turn>=40&&!P.knowsCap){P.knowsCap=true;for(const ct of G.cities)if(ct.owner!==p&&ct.cap)for(const[c,r]of within(ct.c,ct.r,1))P.exp[idx(c,r)]=1}
   for(const ct of G.cities.filter(c=>c.owner===p))aiHearth(ct);
   for(const ct of G.cities.filter(c=>c.owner===p))if(!ct.build)ct.build=aiBuild(ct);
-  const jobs={garr:new Set(),shard:new Set(G.units.filter(u=>u.owner===p&&u.job!=null).map(u=>u.job))};
+  const jobs={garr:new Set(),shard:new Set(G.units.filter((u     )=>u.owner===p&&u.job!=null).map((u     )=>u.job))};
   for(const u of G.units.slice()){if(u.owner!==p||!G.units.includes(u))continue;
     if(u.type==='wayfarer')aiFounder(u);else if(u.type==='caravan')aiCaravan(u);else aiMil(u,jobs);if(G.over)return}}
 function siteScore(p,c,r,turn,self ){const t=T(c,r);if(TER[t.t].m>=99)return-1;if(t.owner!==-1&&t.owner!==p)return-1;
   if(G.cities.some(x=>x!==self&&dist(x.c,x.r,c,r)<3))return-1;
   let s=0;for(const[nc,nr]of within(c,r,2)){const tt=T(nc,nr);if(tt.owner!==-1&&tt.owner!==p)continue;if(tt.owner===p&&self&&tt.city!==self.id&&tt.city!==-1)continue;const y=tileYield(tt,p,turn);s+=y.f*1.5+y.o+y.l*.8}return s}
 function bestSite(p,c0,r0,R,turn,self,claimed ){let best=null,bs=-1e9;for(const[c,r]of within(c0,r0,R)){if(claimed&&claimed(c,r))continue;let s=siteScore(p,c,r,turn,self);if(s<0)continue;s-=dist(c0,r0,c,r)*0.7;if(s>bs){bs=s;best=[c,r]}}return best?{at:best,s:bs}:null}
-function aiHearth(ct){const p=ct.owner;
+function aiHearth(ct     ){const p=ct.owner;
   if(ct.rooted){const futZ=zoneAt(ct.c,ct.r,G.turn+3,1);const nowZ=zoneAt(ct.c,ct.r,G.turn,1);
     if(fk(p)==='delver'&&!dugIn(ct)&&ct.pop>=3&&buildOptions(ct).includes('delve')&&!harsh(nowZ)){if(ct.build!=='delve'){ct.build='delve'}}
     else if(!dugIn(ct)&&(harsh(futZ)||harsh(nowZ))&&!(fk(p)==='delver'&&ct.build==='delve'&&!harsh(nowZ))){const fut=siteScore(p,ct.c,ct.r,G.turn+10,ct);const claimed=(c,r)=>G.cities.some(x=>x!==ct&&x.target&&x.target[0]===c&&x.target[1]===r);
@@ -765,21 +765,21 @@ function aiHearth(ct){const p=ct.owner;
   if(!ct.target||siteScore(p,ct.target[0],ct.target[1],G.turn+10,ct)<0){const b=bestSite(p,ct.c,ct.r,13,G.turn+12,ct);ct.target=b?b.at:[ct.c,ct.r]}
   if(!(ct.c===ct.target[0]&&ct.r===ct.target[1])){ct.path=findPath(ct,ct.target[0],ct.target[1],{hearth:true})||[];if(!ct.path.length)ct.target=[ct.c,ct.r];stepHearth(ct)}
   if(ct.c===ct.target[0]&&ct.r===ct.target[1]){if(!canRoot(ct))rootHere(ct);else ct.target=null}}
-function aiBuild(ct){const p=ct.owner,opts=buildOptions(ct);const mine=G.cities.filter(c=>c.owner===p);
-  const mil=G.units.filter(u=>u.owner===p&&!UT[u.type].civ&&u.type!=='outrider').length;
-  const fnd=G.units.filter(u=>u.owner===p&&u.type==='wayfarer').length+mine.filter(c=>c.build==='wayfarer').length;
+function aiBuild(ct     ){const p=ct.owner,opts=buildOptions(ct);const mine=G.cities.filter(c=>c.owner===p);
+  const mil=G.units.filter((u     )=>u.owner===p&&!UT[u.type].civ&&u.type!=='outrider').length;
+  const fnd=G.units.filter((u     )=>u.owner===p&&u.type==='wayfarer').length+mine.filter(c=>c.build==='wayfarer').length;
   const best=()=>fk(p)==='nomad'?(opts.includes('glider')?'glider':Math.random()<.4?'outrider':opts.includes('lancer')?'lancer':'warden'):opts.includes('lancer')?'lancer':opts.includes('glider')&&Math.random()<.4?'glider':'warden';
-  const threat=G.units.some(u=>hostile(p,u.owner)&&!UT[u.type].wild&&UT[u.type].atk>0&&dist(u.c,u.r,ct.c,ct.r)<=3);
-  const garrison=G.units.some(u=>u.owner===p&&u.c===ct.c&&u.r===ct.r&&!UT[u.type].civ);
+  const threat=G.units.some((u     )=>hostile(p,u.owner)&&!UT[u.type].wild&&UT[u.type].atk>0&&dist(u.c,u.r,ct.c,ct.r)<=3);
+  const garrison=G.units.some((u     )=>u.owner===p&&u.c===ct.c&&u.r===ct.r&&!UT[u.type].civ);
   if(threat&&!garrison)return opts.includes('bulwark')?'bulwark':best();
   if(mine.length+fnd<5&&ct.pop>=2&&fnd<2)return'wayfarer';
   if(mil<mine.length+AIP[p].milBase+(G.turn>35?3:0)+(G.turn>70?3:0)-(fk(p)==='nomad'?2:0))return best();
-  if(G.turn<25&&!G.units.some(u=>u.owner===p&&u.type==='outrider'))return'outrider';
-  {const rooted=mine.filter(c=>c.rooted);if(ct.pop>=3&&rooted.length>=2&&G.routes.filter(rt=>rt.owner===p).length<Math.min(4,rooted.length-1)&&routesOf(ct).length<roadCap(ct)&&!G.units.some(u=>u.owner===p&&u.type==='caravan')&&!mine.some(c=>c.build==='caravan'))return'caravan'}
+  if(G.turn<25&&!G.units.some((u     )=>u.owner===p&&u.type==='outrider'))return'outrider';
+  {const rooted=mine.filter(c=>c.rooted);if(ct.pop>=3&&rooted.length>=2&&G.routes.filter(rt=>rt.owner===p).length<Math.min(4,rooted.length-1)&&routesOf(ct).length<roadCap(ct)&&!G.units.some((u     )=>u.owner===p&&u.type==='caravan')&&!mine.some(c=>c.build==='caravan'))return'caravan'}
   {const soon=[3,6,10,14].some(k=>harsh(zoneAt(ct.c,ct.r,G.turn+k,1)));const gw=ct.b.filter(b=>BLD[b].kind==='ground').length;if((soon||fk(p)==='delver')&&gw>=(fk(p)==='delver'?0:4)&&opts.includes('delve')&&fk(p)!=='nomad')return'delve'}
   for(const b of['workshop','granary','pier','lanternhouse','forge','kiln','herbs','market','terraces','pump','stockade','drillyard','loom','serai','observatory','spire','hall','bastion'])if(opts.includes(b))return b;
   return best()}
-function aiFounder(u){const p=u.owner;
+function aiFounder(u     ){const p=u.owner;
   if(!G.cities.some(c=>c.owner===p)&&!canFound(u)){foundCity(u);return}
   const claimed=(c,r)=>G.units.some(o=>o!==u&&o.target&&o.target[0]===c&&o.target[1]===r);
   if(u.target&&(siteScore(p,u.target[0],u.target[1],G.turn+8)<0||claimed(u.target[0],u.target[1])))u.target=null;
@@ -788,12 +788,12 @@ function aiFounder(u){const p=u.owner;
   if(u.c===u.target[0]&&u.r===u.target[1]){if(!canFound(u))foundCity(u);else u.target=null;return}
   u.path=findPath(u,u.target[0],u.target[1])||[];if(!u.path.length){u.target=null;return}stepUnit(u);
   if(u.c===u.target[0]&&u.r===u.target[1]&&!canFound(u))foundCity(u)}
-function aiTryAttack(u,th){if(u.moves<=0||UT[u.type].atk<=0)return false;const P=G.players[u.owner];let best=null,bo=0;
+function aiTryAttack(u     ,th){if(u.moves<=0||UT[u.type].atk<=0)return false;const P=G.players[u.owner];let best=null,bo=0;
   for(const[c,r]of nbrs(u.c,u.r)){if(!P.vis[idx(c,r)]||!isEnemyAt(u.owner,c,r))continue;let o=odds(u,c,r);const ct=cityAt(c,r),d=unitAt(c,r);
     if(d&&UT[d.type].civ&&!(ct&&ct.owner===d.owner))o=99;if(ct&&!d&&ct.hp<=8)o*=1.6;if(d&&shardAt(d.c,d.r))o*=1.2;if(o>bo){bo=o;best=[c,r]}}
   if(best&&bo>=th){attack(u,best[0],best[1]);return true}return false}
-function goTo(u,c,r,adj){const path=findPath(u,c,r,{toAdj:adj});if(path){u.path=path;stepUnit(u);return true}return false}
-function aiMil(u,jobs){const p=u.owner,P=G.players[p];
+function goTo(u     ,c,r,adj){const path=findPath(u,c,r,{toAdj:adj});if(path){u.path=path;stepUnit(u);return true}return false}
+function aiMil(u     ,jobs){const p=u.owner,P=G.players[p];
   if(u.job!=null){const s=G.shards[u.job];if(s.holder!==p&&!singing(s,G.turn+6)&&!(u.c===s.c&&u.r===s.r))u.job=null;}
   if(u.job!=null){const s=G.shards[u.job];if(u.c===s.c&&u.r===s.r){if(!aiTryAttack(u,1.5))u.fort=true;return}
     const occ=unitAt(s.c,s.r);
@@ -815,7 +815,7 @@ function aiMil(u,jobs){const p=u.owner,P=G.players[p];
   if(!tgt&&(army>=AIP[p].army||G.turn>=AIP[p].warTurn))for(const ct of G.cities)if(hostile(p,ct.owner)&&P.exp[idx(ct.c,ct.r)]){const d=dist(u.c,u.r,ct.c,ct.r);if(d<bd){bd=d;tgt=[ct.c,ct.r]}}
   if(tgt){if(goTo(u,tgt[0],tgt[1],true))aiTryAttack(u,0.85);return}
   u.fort=true}
-function aiExplore(u){const P=G.players[u.owner];const seen=new Set([idx(u.c,u.r)]),q=[[u.c,u.r]];let tgt=null;
+function aiExplore(u     ){const P=G.players[u.owner];const seen=new Set([idx(u.c,u.r)]),q=[[u.c,u.r]];let tgt=null;
   while(q.length&&!tgt){const[c,r]=q.shift();for(const[nc,nr]of nbrs(c,r)){const k=idx(nc,nr);if(seen.has(k))continue;seen.add(k);if(!P.exp[k]){tgt=[c,r];break}if(passable(nc,nr)&&!isEnemyAt(u.owner,nc,nr))q.push([nc,nr])}}
   if(!tgt){u.fort=true;return}u.path=findPath(u,tgt[0],tgt[1])||[];stepUnit(u)}
 
@@ -826,24 +826,24 @@ function hexLine(a,b){const A=cube(a.c,a.r),B=cube(b.c,b.r),n=dist(a.c,a.r,b.c,b
     const r=rz,c=rx+(r-(r&1))/2;if(inb(c,r))o.push([c,r])}return o}
 function roadPath(rt){if(rt.path&&rt.path.length)return rt.path;const A=cityById(rt.a),B=cityById(rt.b);if(!A||!B)return[];
   const pth=findPath({c:A.c,r:A.r,owner:-9},B.c,B.r,{hearth:true,road:true})||hexLine(A,B).slice(1);rt.path=[[A.c,A.r],...pth];return rt.path}
-const routesOf=ct=>(G.routes||[]).filter(rt=>rt.a===ct.id||rt.b===ct.id);
+const routesOf=(ct     )=>(G.routes||[]).filter(rt=>rt.a===ct.id||rt.b===ct.id);
 function routeState(rt){const A=cityById(rt.a),B=cityById(rt.b);if(!A||!B)return'gone';
   for(const[c,r]of roadPath(rt)){const z=zoneAt(c,r,G.turn);if(harsh(z))return z==='frost'?'frozen':'scorched';const o=unitAt(c,r);if(o&&o.owner!==rt.owner&&!UT[o.type].wild&&UT[o.type].atk>0)return'raided'}return'open'}
-const routeGain=(rt,ct)=>{const A=cityById(rt.a),B=cityById(rt.b);return A&&B?1+Math.floor(dist(A.c,A.r,B.c,B.r)/4)+(ct?bsum(ct,'trade')+(ab(ct.owner,'lanternroad')?1:0):0):0};
-function routeYield(ct){let g=0;for(const rt of routesOf(ct))if(routeState(rt)==='open')g+=routeGain(rt,ct);return g}
+const routeGain=(rt,ct     )=>{const A=cityById(rt.a),B=cityById(rt.b);return A&&B?1+Math.floor(dist(A.c,A.r,B.c,B.r)/4)+(ct?bsum(ct,'trade')+(ab(ct.owner,'lanternroad')?1:0):0):0};
+function routeYield(ct     ){let g=0;for(const rt of routesOf(ct))if(routeState(rt)==='open')g+=routeGain(rt,ct);return g}
 const ROAD_MIN=3;
-function tradeTarget(u){return G.cities.find(c=>c.owner===u.owner&&c.rooted&&c.id!==u.home&&dist(c.c,c.r,u.c,u.r)<=1)}
-function canLoad(u){if(!u||u.type!=='caravan')return'Only Caravans load up';const B=tradeTarget(u);if(!B)return'Stand on or beside another of your rooted hearths';if(routesOf(B).length>=roadCap(B))return`${B.name} already holds all the roads it can`;return''}
-function loadUp(u){const B=tradeTarget(u);u.home=B.id;if(u.owner===0)log(`The Caravan loads up at ${B.name}: its trade road will start there.`)}
-function canTrade(u){if(u.type!=='caravan')return'Only Caravans open trade roads';const B=tradeTarget(u);if(!B)return'Reach another of your rooted hearths, on it or right beside it';
+function tradeTarget(u     ){return G.cities.find(c=>c.owner===u.owner&&c.rooted&&c.id!==u.home&&dist(c.c,c.r,u.c,u.r)<=1)}
+function canLoad(u     ){if(!u||u.type!=='caravan')return'Only Caravans load up';const B=tradeTarget(u);if(!B)return'Stand on or beside another of your rooted hearths';if(routesOf(B).length>=roadCap(B))return`${B.name} already holds all the roads it can`;return''}
+function loadUp(u     ){const B=tradeTarget(u);u.home=B.id;if(u.owner===0)log(`The Caravan loads up at ${B.name}: its trade road will start there.`)}
+function canTrade(u     ){if(u.type!=='caravan')return'Only Caravans open trade roads';const B=tradeTarget(u);if(!B)return'Reach another of your rooted hearths, on it or right beside it';
   const A=cityById(u.home);if(!A||A.owner!==u.owner||!A.rooted)return'Its home hearth is gone or on the move';if(A===B)return'This is its home hearth';
   if(dist(A.c,A.r,B.c,B.r)<ROAD_MIN)return'Too close to its home hearth';if((G.routes||[]).some(rt=>(rt.a===A.id&&rt.b===B.id)||(rt.a===B.id&&rt.b===A.id)))return'These hearths already trade';
   if(routesOf(A).length>=roadCap(A))return`${A.name} already holds all its roads (2, or 3 with a Caravanserai). Load up here to start a road from ${B.name} instead`;if(routesOf(B).length>=roadCap(B))return`${B.name} already holds all its roads (2, or 3 with a Caravanserai)`;return''}
-function openRoute(u){const A=cityById(u.home),B=tradeTarget(u);G.routes=G.routes||[];const rt={a:A.id,b:B.id,owner:u.owner};roadPath(rt);G.routes.push(rt);G.units.splice(G.units.indexOf(u),1);
+function openRoute(u     ){const A=cityById(u.home),B=tradeTarget(u);G.routes=G.routes||[];const rt      ={a:A.id,b:B.id,owner:u.owner};roadPath(rt);G.routes.push(rt);G.units.splice(G.units.indexOf(u),1);
   if(u.owner===0){log(`A trade road now joins ${A.name} and ${B.name}.`);sfx('chime')}}
-function breakRoutes(ct,why){const rs=routesOf(ct);if(!rs.length)return;G.routes=G.routes.filter(rt=>!rs.includes(rt));
+function breakRoutes(ct     ,why){const rs=routesOf(ct);if(!rs.length)return;G.routes=G.routes.filter(rt=>!rs.includes(rt));
   if(ct.owner===0)for(const rt of rs){const o=cityById(rt.a===ct.id?rt.b:rt.a);log(`The trade road between ${ct.name} and ${o?o.name:'a lost hearth'} ${why}.`,0,'alert')}}
-function aiCaravan(u){const p=u.owner;let A=cityById(u.home);
+function aiCaravan(u     ){const p=u.owner;let A=cityById(u.home);
   if(!A||A.owner!==p||!A.rooted||routesOf(A).length>=roadCap(A)){A=G.cities.find(c=>c.owner===p&&c.rooted&&routesOf(c).length<roadCap(c));if(!A){G.units.splice(G.units.indexOf(u),1);return}u.home=A.id}
   let B=null,bd=1e9;for(const c of G.cities){if(c.owner!==p||!c.rooted||c===A||routesOf(c).length>=roadCap(c))continue;const d=dist(A.c,A.r,c.c,c.r);if(d<ROAD_MIN||G.routes.some(rt=>(rt.a===A.id&&rt.b===c.id)||(rt.a===c.id&&rt.b===A.id)))continue;const du=dist(u.c,u.r,c.c,c.r);if(du<bd){bd=du;B=c}}
   if(!B){u.fort=true;return}if(dist(u.c,u.r,B.c,B.r)<=1&&!canTrade(u)){openRoute(u);return}
@@ -852,7 +852,7 @@ function aiCaravan(u){const p=u.owner;let A=cityById(u.home);
 // ================= Diplomacy =================
 const TRUCE_LEN=20;
 function dipRec(q){G.dip=G.dip||{};const k=dkey(0,q);return G.dip[k]||(G.dip[k]={s:'war',cool:0,traded:0,since:0,grudge:0,hits:0,trades:0})}
-function armyPow(p){return G.units.filter(u=>u.owner===p&&!UT[u.type].civ).reduce((a,u)=>a+UT[u.type].atk+UT[u.type].def,0)}
+function armyPow(p){return G.units.filter((u     )=>u.owner===p&&!UT[u.type].civ).reduce((a,u     )=>a+UT[u.type].atk+UT[u.type].def,0)}
 function mood(q){let m=(fk(q)==='nomad'?0.65:0.35)+opinion(q).v*0.08;const mine=armyPow(0),theirs=armyPow(q);if(mine>theirs*1.2)m+=0.25;if(theirs>mine*1.6)m-=0.2;if(G.players[0].choir)m-=0.5;
   const ourH=G.cities.filter(c=>c.owner===0).length,theirH=G.cities.filter(c=>c.owner===q).length;if(theirH<ourH)m+=0.1;return m-dipRec(q).grudge*0.15}
 function diplo(act,q){if(!alive(q))return;const d=dipRec(q),Q=FN[q];const P=G.players[0];
@@ -888,8 +888,8 @@ function tickDiplo(){for(let q=1;q<NPl();q++){const d=G.dip&&G.dip[dkey(0,q)];if
 
 // ================= Hard choices =================
 const pickHearth=()=>{const a=G.cities.filter(c=>c.owner===0&&c.rooted);return a.length?a[Math.floor(Math.random()*a.length)]:null};
-const pickRival=()=>{const a=G.players.slice(1).map(Q=>Q.id).filter(q=>alive(q));return a.length?a[Math.floor(Math.random()*a.length)]:null};
-const addBuff=(ct,k,v,n)=>G.buffs.push({ct:ct.id,k,v,until:G.turn+n-1});
+const pickRival=()=>{const a=G.players.slice(1).map((Q       )=>Q.id).filter(q=>alive(q));return a.length?a[Math.floor(Math.random()*a.length)]:null};
+const addBuff=(ct     ,k,v,n)=>G.buffs.push({ct:ct.id,k,v,until:G.turn+n-1});
 const CHOICES={
   pilgrims:{t:'Frostbitten pilgrims',need:'ct',d:c=>`A column of pilgrims, driven out by the creeping frost, stumbles into ${c.ct.name}. They are hungry, and they carry old star charts.`,
     o:[{l:'Take them in',d:'+1 size, but the food store is spent feeding them.',f:c=>{c.ct.pop++;c.ct.food=0;updTerritory()}},
@@ -924,10 +924,10 @@ function resolveChoice(i){const c=choiceCtx(),C=CHOICES[c.k];const o=C.o[i];G.pl
 
 // ================= Native life =================
 function wildSpot(far){const c=G.tiles.filter(t=>passable(t.c,t.r)&&zoneAt(t.c,t.r,G.turn,1)==='dusk'&&!unitAt(t.c,t.r)&&!cityAt(t.c,t.r)&&!shardAt(t.c,t.r)&&t.owner===-1
-    &&!G.units.some(u=>dist(u.c,u.r,t.c,t.r)<far)&&!G.cities.some(x=>dist(x.c,x.r,t.c,t.r)<far)&&!G.players.some(Q=>!Q.ai&&Q.vis[idx(t.c,t.r)]));
+    &&!G.units.some((u     )=>dist(u.c,u.r,t.c,t.r)<far)&&!G.cities.some(x=>dist(x.c,x.r,t.c,t.r)<far)&&!G.players.some((Q       )=>!Q.ai&&Q.vis[idx(t.c,t.r)]));
   return c.length?c[Math.floor(Math.random()*c.length)]:null}
 function spawnWild(n,far){for(let i=0;i<n;i++){const t=wildSpot(far);if(!t)return;const u=addUnit(WILD,'grazer',t.c,t.r);u.angry=0}}
-function crowded(u){if(G.cities.some(ct=>dist(ct.c,ct.r,u.c,u.r)<=2))return true;return G.units.filter(o=>!UT[o.type].wild&&dist(o.c,o.r,u.c,u.r)<=1).length>=2}
+function crowded(u     ){if(G.cities.some((ct     )=>dist(ct.c,ct.r,u.c,u.r)<=2))return true;return G.units.filter(o=>!UT[o.type].wild&&dist(o.c,o.r,u.c,u.r)<=1).length>=2}
 function wildTurn(){
   for(const u of G.units.filter(x=>x.owner===WILD)){if(!G.units.includes(u))continue;
     if(crowded(u)&&!(G.calmUntil>G.turn&&dist(u.c,u.r,(nearestCity(0,u.c,u.r)||{c:-99}).c,(nearestCity(0,u.c,u.r)||{r:-99}).r)<=8)){if(!u.angry)log('A Moonmoth Herd feels crowded and turns angry.','all',undefined,[idx(u.c,u.r)]);u.angry=Math.max(u.angry||0,2)}
@@ -951,7 +951,7 @@ function tickEvent(){if(G.turn===SPREAD+1)log('The frost and the scorch have rea
 // The whole game is written from slot 0's point of view. To act for another human, swap them into slot 0, run the rule, swap back.
 let QUIET=0;
 function swapSlots(a,b){if(a===b||!G)return;const f=p=>p===a?b:p===b?a:p;const P=G.players;[P[a],P[b]]=[P[b],P[a]];
-  P.forEach((Q,i)=>{Q.id=i;if(Q.seen)for(const k in Q.seen)Q.seen[k].owner=f(Q.seen[k].owner);if(Q.choice&&Q.choice.q!=null)Q.choice.q=f(Q.choice.q)});
+  P.forEach((Q       ,i)=>{Q.id=i;if(Q.seen)for(const k in Q.seen)Q.seen[k].owner=f(Q.seen[k].owner);if(Q.choice&&Q.choice.q!=null)Q.choice.q=f(Q.choice.q)});
   for(const u of G.units)u.owner=f(u.owner);for(const c of G.cities)c.owner=f(c.owner);for(const t of G.tiles)t.owner=f(t.owner);
   for(const sh of G.shards){sh.holder=f(sh.holder);const x=sh.prog[a];sh.prog[a]=sh.prog[b];sh.prog[b]=x}
   for(const rt of G.routes||[])rt.owner=f(rt.owner);
@@ -1138,7 +1138,7 @@ function mpOnState(d){if(!d||!d.g||d.rev<=MP.rev)return;MP.rev=d.rev;const g=unp
 function mpDirty(){if(MP.role!=='host'||!MP.live||!MP.db||MP.pushT)return;
   MP.pushT=setTimeout(()=>{MP.pushT=null;MP.rev++;mpWrite('dmstate/'+MP.gid,()=>({rev:MP.rev,turn:G.turn,g:packG(G),ack:Object.assign({},MP.ack),ready:MP.ready.slice(),deadline:MP.deadline||0,t:Date.now()}));
     if(G.over&&!MP.overSent){MP.overSent=true;mpWrite('dmgames/'+MP.gid,()=>lobbyDoc('over'))}},250)}
-function mpCheckTurn(){if(MP.role!=='host'||!MP.live||!G||G.over)return;const hs=G.players.filter(Q=>!Q.ai&&alive(Q.id)).map(Q=>Q.id);if(!hs.length)return;
+function mpCheckTurn(){if(MP.role!=='host'||!MP.live||!G||G.over)return;const hs=G.players.filter((Q       )=>!Q.ai&&alive(Q.id)).map((Q       )=>Q.id);if(!hs.length)return;
   const n=hs.filter(s=>MP.ready[s]).length;
   if(n===hs.length||(MP.deadline&&Date.now()>=MP.deadline)){MP.ready=[false,false,false,false];MP.deadline=0;closeModalIfTurnUI();endTurn();mpDirty();mpBar();return}
   if(n>0&&MP.timer&&!MP.deadline){MP.deadline=Date.now()+MP.timer*1000;mpDirty()}if(!n&&MP.deadline){MP.deadline=0;mpDirty()}}
@@ -1162,7 +1162,7 @@ function pressEnd(){if(!G||G.over)return;if(!MP.live){endTurn();return}if(!alive
   else{const m={a:'ready',v,t:G.turn,n:++MP.seq};MP.pending.push(m);MP.ready[MP.slot]=v;mpWrite('dmseats/'+MP.pid,seatDoc)}
   refresh();mpBar()}
 function mpBar(){const el=$('mpBar');if(!el)return;if(!MP.live||!G){el.hidden=true;return}el.hidden=false;
-  const hs=G.players.filter(Q=>!Q.ai||Q.away).map(Q=>Q.id);const left=MP.deadline?Math.max(0,Math.ceil((MP.deadline-Date.now())/1000)):0;
+  const hs=G.players.filter((Q       )=>!Q.ai||Q.away).map((Q       )=>Q.id);const left=MP.deadline?Math.max(0,Math.ceil((MP.deadline-Date.now())/1000)):0;
   el.innerHTML=hs.map(p=>`<span class="${readyAt(p)?'rd':''}${alive(p)?'':' gone'}" title="${readyAt(p)?'Ready':'Still playing'}"><i style="background:${PCOL[p]}"></i>${esc(p===0?'You':seatName(p)||FN[p])}${G.players[p].away?' (AI)':readyAt(p)?' ✓':''}</span>`).join('')+(left?`<b>${left}s</b>`:'')}
 function mpLeave(){if(MP.role==='host'&&!MP.live&&MP.gid)mpWrite('dmgames/'+MP.gid,()=>Object.assign(lobbyDoc('closed')));
   if(MP.role==='client'&&MP.gid&&!MP.live)mpWrite('dmseats/'+MP.pid,()=>({pid:MP.pid,gid:null,t:Date.now()}));
@@ -1203,7 +1203,7 @@ function onlineBody(){const FK=FKEYS;const facName=k=>{const i=FK.indexOf(k);ret
 
 // ================= Turn flow =================
 function endTurn(){if(G.over||MP.role==='client')return;if(!G.players[0].ai)sfx('turn');
-  const humans=G.players.filter(Q=>!Q.ai).map(Q=>Q.id);
+  const humans=G.players.filter((Q       )=>!Q.ai).map((Q       )=>Q.id);
   for(let p=0;p<NPl();p++){const Q=G.players[p];if(p&&!alive(p))continue;
     if(Q.ai){if(p)aiTurn(p);if(G.over){showEnd();return}endPhase(p)}else asSlot(p,()=>endPhase(0));
     if(G.over){checkEnd();return}}
@@ -1230,9 +1230,9 @@ function humanUpkeep(){
       else if(harsh(z)){if(ct.warned!=='now'){ct.warned='now';log(`${ct.name} sits in ${z==='frost'?'frozen':'scorched'} land and is starving. Uproot it and move toward the dusk band, or build Thermal Delves to dig in.`,0,'alert')}}
       else if(n&&!ct.warned){ct.warned='soon';log(`${zoneAt(ct.c,ct.r,G.turn+n,1)==='frost'?'Frost':'Scorch'} reaches ${ct.name} in ${n} turns. Uproot it, or dig in with Thermal Delves.`,0,'alert')}
       else if(!n)ct.warned=false}}
-function waiting(){return G.units.filter(u=>u.owner===0&&u.moves>0&&!u.fort&&!u.skip&&!u.path.length)}
+function waiting(){return G.units.filter((u     )=>u.owner===0&&u.moves>0&&!u.fort&&!u.skip&&!u.path.length)}
 function idleCities(){return G.cities.filter(c=>c.owner===0&&c.rooted&&!c.build)}
-function nextThing(quiet){const w=waiting(),ic=idleCities();const cur=ui.sel?w.findIndex(u=>u.id===ui.sel):-1;
+function nextThing(quiet){const w=waiting(),ic=idleCities();const cur=ui.sel?w.findIndex((u     )=>u.id===ui.sel):-1;
   if(w.length){selectUnit(w[(cur+1)%w.length].id,true);return}if(ic.length){selectCity(ic[0].id,true);return}if(!quiet){ui.sel=null;ui.city=null;refresh()}}
 
 // ================= Selection & orders =================
@@ -1256,7 +1256,7 @@ function clickTile(c,r){if(!G||G.over)return;const P=G.players[0],k=idx(c,r);con
   if(tu&&tu.owner===0&&vis){selectUnit(tu.id);return}
   if(tc&&P.exp[k]){selectCity(tc.id);return}
   ui.sel=null;ui.city=null;ui.tile=P.exp[k]?k:null;ui.reach=null;refresh()}
-function afterOrder(u){updVis(0);if(!G.units.includes(u)){ui.sel=null;ui.reach=null;refresh();nextThing(true);return}
+function afterOrder(u     ){updVis(0);if(!G.units.includes(u)){ui.sel=null;ui.reach=null;refresh();nextThing(true);return}
   ui.reach=reachable(u);refresh();if(u.moves<=0&&!QUIET)setTimeout(()=>{if(ui.sel===u.id)nextThing(true)},350)}
 function order(a){
   const ct=ui.city&&cityById(ui.city);
@@ -1329,7 +1329,7 @@ function glyph(type,x,y,col){ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ct
   case'caravan':ctx.rect(x-7,y-3,14,7);ctx.moveTo(x-5,y-3);ctx.quadraticCurveTo(x,y-10,x+5,y-3);ctx.stroke();ctx.beginPath();ctx.arc(x-4,y+6,2,0,7);ctx.arc(x+4,y+6,2,0,7);ctx.fill();break;
   case'grazer':ctx.ellipse(x-4.5,y-1,4.5,6,-0.5,0,7);ctx.moveTo(x+9,y-1);ctx.ellipse(x+4.5,y-1,4.5,6,0.5,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x,y+7);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x-3,y-9);ctx.moveTo(x,y-6);ctx.lineTo(x+3,y-9);ctx.stroke();break}
   ctx.restore()}
-function drawHearth(ct,x0,y0,now){const col=PCOL[ct.owner],ink=PINK[ct.owner];ctx.save();ctx.translate(x0,y0);ctx.scale(1.3,1.3);const x=0,y=0;
+function drawHearth(ct           ,x0,y0,now){const col=PCOL[ct.owner],ink=PINK[ct.owner];ctx.save();ctx.translate(x0,y0);ctx.scale(1.3,1.3);const x=0,y=0;
   ctx.fillStyle='rgba(70,50,110,.18)';ctx.beginPath();ctx.ellipse(x,y+11,20,6,0,0,7);ctx.fill();
   if(!ct.rooted){ctx.strokeStyle='#8f7a6a';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-18,y+10);ctx.lineTo(x+14,y+10);ctx.quadraticCurveTo(x+20,y+10,x+19,y+5);ctx.stroke()}
   const domes=ct.rooted?(ct.pop>=4?[[-10,3,9],[10,4,8],[0,-4,11]]:[[-8,3,8],[8,4,7],[0,-3,10]]):[[-6,3,7],[7,3,6.5]];
@@ -1412,7 +1412,7 @@ function draw(){if(terrainDirty)renderTerrain();
     ctx.font='700 11px "Nunito",system-ui,sans-serif';const label=`${ct.cap?'★ ':''}${ct.name}`;const tw=ctx.measureText(label).width;const lw=tw+30,ly=y+HS*.55;
     ctx.fillStyle='rgba(70,50,110,.12)';ctx.beginPath();ctx.roundRect(x-lw/2,ly+2,lw,18,9);ctx.fill();
     ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(x-lw/2,ly,lw,18,9);ctx.fill();ctx.fillStyle=PCOL[ct.owner];ctx.beginPath();ctx.arc(x-lw/2+9,ly+9,7,0,7);ctx.fill();
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='800 10.5px "Nunito",system-ui,sans-serif';ctx.fillText(ct.pop,x-lw/2+9,ly+9.5);
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='800 10.5px "Nunito",system-ui,sans-serif';ctx.fillText(ct.pop       ,x-lw/2+9,ly+9.5);
     ctx.fillStyle='#3b3050';ctx.font='700 11px "Nunito",system-ui,sans-serif';ctx.fillText(label,x+8,ly+9.5);
     if(!ct.rooted){ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(x-24,y-HS*.98,48,13,6);ctx.fill();ctx.fillStyle=PINK[ct.owner];ctx.font='800 9px "Nunito",system-ui,sans-serif';ctx.fillText('ON THE MOVE',x,y-HS*.98+7)}
     else if(harsh(zoneAt(ct.c,ct.r,G.turn))&&dugIn(ct)){ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(x-22,y-HS*.98,44,13,6);ctx.fill();ctx.fillStyle='#3f74d8';ctx.font='800 9px "Nunito",system-ui,sans-serif';ctx.fillText('DUG IN',x,y-HS*.98+7)}
@@ -1491,7 +1491,7 @@ function refresh(){if(!G||QUIET)return;const P=G.players[0];const L=lightPos(G.t
 function tileLine(t){const y=tileYield(t,0);const s=shardAt(t.c,t.r);
   return`<div><h3>Here</h3><div><b>${TER[t.t].n}</b>${t.sp?` <span class="tag">${t.sp==='f'?'Rich soil':t.sp==='o'?'Ore seam':'Glow vein'}</span>`:''}${t.ruin?' <span class="tag warn">Ark wreckage</span>':''}${s?' <span class="tag">Singing shard</span>':''}</div>
   <div class="sub">${TER[t.t].m>=99?'Impassable':`Move cost ${TER[t.t].m}`}${TER[t.t].d>1?` · defense +${Math.round((TER[t.t].d-1)*100)}%`:''}</div><div style="margin-top:6px">${yieldsHTML(y)}</div></div>${TER[t.t].m<99?climateHTML(t.c,t.r):''}`}
-function unitPanel(u){const U=UT[u.type],own=u.owner===0;const t=T(u.c,u.r);const why=u.type==='wayfarer'?canFound(u):u.type==='caravan'?canTrade(u):null;const s=shardAt(u.c,u.r);
+function unitPanel(u     ){const U=UT[u.type],own=u.owner===0;const t=T(u.c,u.r);const why=u.type==='wayfarer'?canFound(u):u.type==='caravan'?canTrade(u):null;const s=shardAt(u.c,u.r);
   let h=`<div><h2><span class="swatch" style="background:${PCOL[u.owner]}"></span>${U.n}</h2><div class="sub">${own?'':FN[u.owner]+' · '}${U.d}</div>${U.wild?`<div class="tag ${u.angry?'warn':''}" style="margin-top:6px;display:inline-block">${u.angry?'Angry: it will attack troops beside it':'Calm'}</div>`:''}</div>
   <dl class="kv"><dt>Attack</dt><dd>${U.atk}</dd><dt>Defense</dt><dd>${U.def}</dd><dt>Moves</dt><dd>${own?u.moves+' / ':''}${U.mv}</dd><dt>Health</dt><dd>${u.hp} / 10</dd></dl>${hpHTML(u.hp)}`;
   if(own){h+=`<div class="actions">`;if(u.type==='wayfarer')h+=`<button class="btn primary" data-o="found" ${why?'disabled':''}>Raise hearth<kbd>F</kbd></button>`;if(u.type==='caravan'){h+=`<button class="btn primary" data-o="trade" ${why?'disabled':''}>Open trade road<kbd>T</kbd></button>`;if(!canLoad(u))h+=`<button class="btn" data-o="load">Load up here<kbd>G</kbd></button>`}
@@ -1503,7 +1503,7 @@ function unitPanel(u){const U=UT[u.type],own=u.owner===0;const t=T(u.c,u.r);cons
     else if(U.civ)h+=`<div class="note">Raise hearths near the golden dusk band, where food grows best. Hearths can pack up and follow the twilight later.</div>`;
     else h+=`<div class="note">Click a lit tile to move. A rose ring marks an enemy you can attack. Park on a singing shard to attune it.</div>`}
   return h+tileLine(t)}
-function cityPanel(ct){const own=ct.owner===0;
+function cityPanel(ct     ){const own=ct.owner===0;
   if(!own)return`<div><h2><span class="swatch" style="background:${PCOL[ct.owner]}"></span>${esc(ct.name)}</h2><div class="sub">${FN[ct.owner]} hearth${ct.cap?' · first hearth':''}${ct.rooted?'':' · on the move'}</div></div>
     <dl class="kv"><dt>Population</dt><dd>${ct.pop}</dd><dt>Integrity</dt><dd>${ct.hp} / ${cityMaxHp(ct)}</dd><dt>Defense</dt><dd>${cityStrength(ct).toFixed(1)}</dd></dl>
     <div class="note">Wear its integrity to zero and a surviving attacker takes the hearth. Travelling hearths defend at half strength.</div>${climateHTML(ct.c,ct.r)}`;
@@ -1537,10 +1537,10 @@ function tilePanel(t){const P=G.players[0];return`<div><h2>${TER[t.t].n}</h2><di
 function overview(){const P=G.players[0];const mine=G.cities.filter(c=>c.owner===0);const held=G.players.map((_,p)=>G.shards.filter(s=>s.holder===p).length);
   let h=`<div><h2><span class="swatch" style="background:var(--compact)"></span>${FN[0]}</h2><div class="sub">Turn ${G.turn} of ${TURN_LIMIT} · score ${score(0)}</div><div class="sub">${FACTION[0].trait}: ${FACTION[0].d}</div>${leaderOf(0)?`<div class="lrow" style="margin-top:6px;padding:6px 8px;border-radius:10px;background:var(--card2)">${portraitSVG(fk(0),G.players[0].leader||0,'lp')}<div>Led by <b>${leaderOf(0).n}</b>, <span class="sub">${leaderOf(0).t}</span><div style="font-size:12.5px"><b>${leaderOf(0).an}:</b> ${leaderOf(0).ad}</div></div></div>`:''}</div>
   <div class="climate z-dusk"><b>Choir of Shards</b><br>You hold ${held[0]} of 5 shards${P.choir?`, choir ${P.choir}/${CHOIR_TURNS}`:''}.<br><span class="sub">Hold ${CHOIR_NEED} shards for ${CHOIR_TURNS} turns in a row to win (the choir can begin from turn ${CHOIR_FROM}). Shards can only be attuned while the dusk band covers them.</span></div>
-  <div><h3>${MP.live?'The other crews':'Rivals'}</h3><div class="list">${G.players.slice(1).map(Q=>Q.id).map(p=>{const Q=G.players[p];const n=G.cities.filter(c=>c.owner===p).length;return`<div style="padding:5px 7px;display:flex;flex-direction:column;gap:2px"><span><span class="swatch" style="background:${PCOL[p]}"></span><b>${FN[p]}</b>${seatName(p)?` <span class="tag">played by ${esc(seatName(p))}</span>`:''} <span class="sub">· ${alive(p)?`${n} hearth${n===1?'':'s'} · ${held[p]} shard${held[p]===1?'':'s'} · score ${score(p)}`:'scattered'}</span></span>${Q.choir?`<span style="color:var(--bad);font-weight:800;font-size:12.5px">Choir ${Q.choir}/${CHOIR_TURNS}: break one of their shards!</span>`:''}<span class="sub">${FACTION[p].trait}: ${FACTION[p].d}</span>${dipHTML(p)}</div>`}).join('')}</div></div>`;
+  <div><h3>${MP.live?'The other crews':'Rivals'}</h3><div class="list">${G.players.slice(1).map((Q       )=>Q.id).map(p=>{const Q=G.players[p];const n=G.cities.filter(c=>c.owner===p).length;return`<div style="padding:5px 7px;display:flex;flex-direction:column;gap:2px"><span><span class="swatch" style="background:${PCOL[p]}"></span><b>${FN[p]}</b>${seatName(p)?` <span class="tag">played by ${esc(seatName(p))}</span>`:''} <span class="sub">· ${alive(p)?`${n} hearth${n===1?'':'s'} · ${held[p]} shard${held[p]===1?'':'s'} · score ${score(p)}`:'scattered'}</span></span>${Q.choir?`<span style="color:var(--bad);font-weight:800;font-size:12.5px">Choir ${Q.choir}/${CHOIR_TURNS}: break one of their shards!</span>`:''}<span class="sub">${FACTION[p].trait}: ${FACTION[p].d}</span>${dipHTML(p)}</div>`}).join('')}</div></div>`;
   if(mine.length)h+=`<div><h3>Your hearths</h3><div class="list">${mine.map(c=>`<button data-c="${c.id}"><span>${c.cap?'★ ':''}${esc(c.name)} <span class="sub">· ${c.pop}</span></span><span class="sub">${!c.rooted?'travelling':harsh(zoneAt(c.c,c.r,G.turn))?'<span style="color:var(--bad)">starving</span>':c.build?itemName(c.build):'<span style="color:var(--warn)">idle</span>'}</span></button>`).join('')}</div></div>`;
-  const units=G.units.filter(u=>u.owner===0);
-  if(units.length)h+=`<div><h3>Your people</h3><div class="list">${units.map(u=>`<button data-u="${u.id}"><span>${UT[u.type].n}</span><span class="sub">${shardAt(u.c,u.r)?'on a shard':u.fort?'holding':u.path.length?'en route':u.moves>0?'ready':'done'}</span></button>`).join('')}</div></div>`;
+  const units=G.units.filter((u     )=>u.owner===0);
+  if(units.length)h+=`<div><h3>Your people</h3><div class="list">${units.map((u     )=>`<button data-u="${u.id}"><span>${UT[u.type].n}</span><span class="sub">${shardAt(u.c,u.r)?'on a shard':u.fort?'holding':u.path.length?'en route':u.moves>0?'ready':'done'}</span></button>`).join('')}</div></div>`;
   if(P.cards.length)h+=`<div><h3>Insights</h3><div class="actions">${P.cards.map(k=>`<span class="tag">${CARDS[k].n}</span>`).join('')}</div></div>`;
   h+=`<div><h3>Controls</h3><div class="note">Click a unit or hearth, then a tile. Drag to pan, scroll or pinch to zoom. Keys: N next, F raise hearth, R root or uproot, B hold, Space skip, I insights, Enter end turn.</div></div>
   <div class="legend"><span><span class="swatch" style="background:#56b874"></span>Food</span><span><span class="swatch" style="background:#e08f57"></span>Ore</span><span><span class="swatch" style="background:#5d8fdc"></span>Lumen</span></div>
@@ -1591,9 +1591,9 @@ const ENDS={
     conquest:'The last rival hearth is scattered. The Delvers\' halls stand alone, under the land and over it.'},
   gold:{lose:'The Gilded Cantors gathered the shards and sang them in the Vault under the Meridian. They saw this day coming before the ark ever came down. Kessa answers to the Cantors now, and to nobody else.',
     conquest:'The Gilded Cantors outlasted every crew. The elders of Kessa have their world back.'}};
-function scoreStory(o,end){const sc=G.players.map(Q=>score(Q.id));let top=0;sc.forEach((v,i)=>{if(i&&(top===0||v>sc[top]))top=i});
+function scoreStory(o,end){const sc=G.players.map((Q       )=>score(Q.id));let top=0;sc.forEach((v,i)=>{if(i&&(top===0||v>sc[top]))top=i});
   const lead=o.win?`Of all the crews, the ${FN[0]} stand tallest in the dusk.`:`Of all the crews, the ${FN[top]} stand tallest in the dusk, not you.`;
-  return`Turn ${end} has passed, and no choir has formed. The Long Sway rolls on, and the shards wait for another age. ${lead} Final scores: ${G.players.map(Q=>`${Q.id?FN[Q.id]:'you'} ${score(Q.id)}`).join(', ')}.`}
+  return`Turn ${end} has passed, and no choir has formed. The Long Sway rolls on, and the shards wait for another age. ${lead} Final scores: ${G.players.map((Q       )=>`${Q.id?FN[Q.id]:'you'} ${score(Q.id)}`).join(', ')}.`}
 function endStory(o){const E=k=>ENDS[fk(k)]||{};
   if(o.how==='choir')return o.win?(E(0).choir||'Your shards sing together. Kessa answers your choir now.'):(E(o.who).lose||`The ${FN[o.who]} choir rang out unbroken. Whatever Kessa becomes now, it will be their song that shapes it.`);
   if(o.how==='conquest'){if(o.win)return E(0).conquest||'The last rival hearth is scattered. The twilight is yours to follow.';
@@ -1604,7 +1604,7 @@ function showEnd(){if(QUIET)return;const o=Object.assign({},G.over);if(o.who!=nu
   const how=endStory(o);
   try{localStorage.removeItem('dusk-meridian-v4')}catch(e){}
   if(G.players[0].ai)return;sfx(o.win?'victory':'defeat');
-  openModal(`<h1 style="color:${o.win?'var(--compact-ink)':'var(--synod-ink)'}">${title}</h1><p>${how}</p><p class="sub">Turn ${G.turn} · ${G.players.map(Q=>`${Q.id?FN[Q.id]:'your score'} ${score(Q.id)}`).join(' · ')}</p><div class="row"><button class="btn primary" data-x="start">New world</button><button class="btn" data-x="closem">Look at the map</button></div>${window.dmChron?dmChron.body():''}`,'end')}
+  openModal(`<h1 style="color:${o.win?'var(--compact-ink)':'var(--synod-ink)'}">${title}</h1><p>${how}</p><p class="sub">Turn ${G.turn} · ${G.players.map((Q       )=>`${Q.id?FN[Q.id]:'your score'} ${score(Q.id)}`).join(' · ')}</p><div class="row"><button class="btn primary" data-x="start">New world</button><button class="btn" data-x="closem">Look at the map</button></div>${window.dmChron?dmChron.body():''}`,'end')}
 
 // ================= Save =================
 function save(){if(MP.on){mpDirty();if(MP.role==='host'&&MP.live&&G&&G.turn!==MP.autoTurn){MP.autoTurn=G.turn;autoOnline(false)}return}if(!G||G.over||G.players[0].ai)return;try{localStorage.setItem('dusk-meridian-v4',JSON.stringify(G))}catch(e){}}
@@ -1746,14 +1746,14 @@ document.addEventListener('keydown',e=>{if(!G)return;const k=e.key.toLowerCase()
   else if(k==='r'){const ct=ui.city&&cityById(ui.city);if(ct)act({a:'order',o:ct.rooted?'uproot':'root'})}else if(k===' '){e.preventDefault();act({a:'order',o:'skip'})}});
 new ResizeObserver(resize).observe(cv);
 
-function frame(){ui.cam.z=Math.min(1.25,Math.max(0.75,vw/950));const f=G.units.find(u=>u.owner===0)||G.cities.find(c=>c.owner===0);if(f){const p=center(f.c,f.r);ui.cam.x=p.x-vw/2/ui.cam.z;ui.cam.y=p.y-vh/2/ui.cam.z;clampCam()}}
+function frame(){ui.cam.z=Math.min(1.25,Math.max(0.75,vw/950));const f=G.units.find((u     )=>u.owner===0)||G.cities.find(c=>c.owner===0);if(f){const p=center(f.c,f.r);ui.cam.x=p.x-vw/2/ui.cam.z;ui.cam.y=p.y-vh/2/ui.cam.z;clampCam()}}
 function start(mode){if(!(mode==='load'&&load()))newGame((Math.random()*1e9)>>>0);
   ui.sel=null;ui.city=null;ui.tile=null;ui.fx=[];updTerritory();updVis(0);renderLog();
   if(mode!=='load')log('Your Wayfarers have landed. Raise your first hearth near the golden dusk band.');
   frame();nextThing(true);refresh()}
 document.body.insertAdjacentHTML('beforeend',PASTEL_DEFS);
 resize();newGame((Math.random()*1e9)>>>0);updTerritory();frame();
-selectUnit(G.units.find(u=>u.owner===0&&u.type==='wayfarer').id);renderLog();log('Your Wayfarers have landed. Raise your first hearth near the golden dusk band.');
+selectUnit(G.units.find((u     )=>u.owner===0&&u.type==='wayfarer').id);renderLog();log('Your Wayfarers have landed. Raise your first hearth near the golden dusk band.');
 openIntro();requestAnimationFrame(loop);mpInit();
 window.__dm={get G(){return G},P2P,p2pJoin,mpDirty,ui,MP,renderOnline,openIntro,OPT:()=>OPT,act,pressEnd,swapSlots,asSlot,packG,unpackG,mpCheckTurn,endTurn,aiTurn,endPhase,newGame,updVis,updTerritory,checkEnd,lightPos,refresh,focusOn,selectUnit,selectCity,diplo,rel,isEnemyAt,cells:()=>({CELLS,SX,SY,W,H}),fromPixel,dist,zoneAt,cityYield,openChoice,rollChoice,applyOrder};
 /* END main */</script>

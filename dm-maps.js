@@ -58,7 +58,7 @@ function bowlMap(seed,np=3){
 window.dmVaultSite=function(){if(!G||!G.opt||G.opt.land!=='bowl')return null;
   const nd=(c,r)=>{const x=c+0.5*(r&1),y=r*0.866;const nx=(x/W-0.5)*2,ny=(y/(H*0.866)-0.5)*2;return Math.hypot(nx,ny)};
   const cands=G.tiles.filter(t=>TER[t.t].m<99&&t.owner===-1&&!cityAt(t.c,t.r)&&!shardAt(t.c,t.r)&&Math.abs(t.c+0.5*(t.r&1)-W/2)<=3
-    &&nd(t.c,t.r)>=B.R0-B.RW*1.5&&nd(t.c,t.r)<=B.R0+B.RW*2.5&&!G.cities.some(x=>dist(x.c,x.r,t.c,t.r)<4)&&!G.units.some(u=>dist(u.c,u.r,t.c,t.r)<=1)
+    &&nd(t.c,t.r)>=B.R0-B.RW*1.5&&nd(t.c,t.r)<=B.R0+B.RW*2.5&&!G.cities.some(x=>dist(x.c,x.r,t.c,t.r)<4)&&!G.units.some((u     )=>dist(u.c,u.r,t.c,t.r)<=1)
     &&nbrs(t.c,t.r).filter(([c,r])=>passable(c,r)).length>=3);
   return cands.length?cands[Math.floor(Math.random()*cands.length)]:null};
 const _genMap=genMap;

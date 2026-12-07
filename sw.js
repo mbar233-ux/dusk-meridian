@@ -107,19 +107,19 @@ const FILES = {
 "assets/terrain/ridge.webp": "82595ae927",
 "assets/terrain/sea.webp": "ae42c596f3",
 "audio.js": "5b5f3a729e",
-"dm-chronicle.js": "5945182aaa",
-"dm-gold.js": "a57396d5c8",
-"dm-late.js": "ad84f3a43d",
-"dm-maps.js": "19ef68a492",
-"dm-rules.js": "eac9841a8b",
-"dm-starfall.js": "19e4b44429",
+"dm-chronicle.js": "2ff84a0ac1",
+"dm-gold.js": "e46052a5df",
+"dm-late.js": "18e95b9e5d",
+"dm-maps.js": "5b30a7174e",
+"dm-rules.js": "be6bf93783",
+"dm-starfall.js": "cca1358419",
 "icons/icon-180.png": "d71acd94ea",
 "icons/icon-192.png": "8edbbfbfb8",
 "icons/icon-32.png": "fbb1ab5a49",
 "icons/icon-512.png": "173cdfd3d2",
-"index.html": "8bf4758bdb",
+"index.html": "0044089ba5",
 "manifest.webmanifest": "57073956f7",
-"solo.html": "8b56640ff7"
+"solo.html": "ae14c42b41"
 };
 const CACHE = 'dm-files', FONTS = 'dm-fonts';
 const BASE = new URL('./', self.location).href;

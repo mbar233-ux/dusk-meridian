@@ -13,7 +13,7 @@ const cName=c=>c===GOLDC&&GOLDB?GOLDB.FN:BASE.FN[c];
 const cCol=c=>c===GOLDC&&GOLDB?GOLDB.PCOL:BASE.PCOL[c];
 const cInk=c=>c===GOLDC&&GOLDB?GOLDB.PINK:BASE.PINK[c];
 const host=()=>!(typeof MP!=='undefined'&&MP.role==='client');
-function init(){const C={v:1,t0:G.turn,s:{},ev:[],b:{},own:{},alive:{},dip:{},held:{},choir:{},secret:{},lead:null,cand:null,cn:0,star:0,gold:0};G.chron=C;
+function init(){const C          ={v:1,t0:G.turn,s:{},ev:[],b:{},own:{},alive:{},dip:{},held:{},choir:{},secret:{},lead:null,cand:null,cn:0,star:0,gold:0};G.chron=C;
   for(const ct of G.cities){const c=crew(ct.owner);if(c!=null)C.own[ct.id]=c}
   for(const Q of G.players)C.alive[crew(Q.id)]=alive(Q.id)?1:0;
   if(G.x&&G.x.sky)C.star=G.x.sky.at||G.turn;if(G.x&&G.x.gold)C.gold=G.x.gold.at||G.turn;return C}

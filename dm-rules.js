@@ -46,7 +46,7 @@ const BRANCH=['Craft','Trade','Land','Sky'];
 const LOCK={};for(const k in TECH)for(const b of TECH[k].un)LOCK[b]=k;
 const techCost=(p,k)=>Math.round([0,20,70,220][TECH[k].t]*(1+0.15*((X(p)||{tech:[]}).tech.length)));
 const canStudy=(p,k)=>!kn(p,k)&&TECH[k].req.every(r=>kn(p,r));
-function loreOf(ct){const p=ct.owner;if(!ct.rooted||!G.players[p])return 0;let l=1+Math.floor(ct.pop/3)+(fk(p)==='compact'?1:0);
+function loreOf(ct     ){const p=ct.owner;if(!ct.rooted||!G.players[p])return 0;let l=1+Math.floor(ct.pop/3)+(fk(p)==='compact'?1:0);
   if(ct.b.includes('observatory'))l+=2;if(ct.b.includes('hall'))l+=2;if(ct.call==='lore')l+=2;if(ct.cap&&kn(p,'charts'))l+=1;if(kn(p,'longcount'))l+=1;
   for(const bf of G.buffs||[])if(bf.ct===ct.id&&bf.k==='lore'&&bf.until>=G.turn)l+=bf.v;return Math.max(0,l)}
 function loreRate(p){let v=0;for(const ct of G.cities)if(ct.owner===p)v+=loreOf(ct);return Math.round(v*(1+perkVal(p,'lore')))}
@@ -170,7 +170,7 @@ window.rollChoice=function(){const P=G.players[0];if(!P||P.choice||G.turn<10||G.
   for(let i=0;i<8&&pool.length;i++){let s=Math.random()*pool.reduce((a,x)=>a+x[1],0),k=pool[0][0];for(const[kk,w]of pool){s-=w;if(s<=0){k=kk;break}}
     const C=CHOICES[k],nd=C.need||'',c           ={k};
     if(nd.includes('ct')){const hs=G.cities.filter(x=>x.owner===0&&x.rooted&&(!C.pick||C.pick(x)));if(!hs.length)continue;c.ct=hs[rint(hs.length)].id}
-    if(nd.includes('q')){const qs=G.players.slice(1).map(Q=>Q.id).filter(q=>alive(q)&&(nd!=='qa'||G.players[q].ai));if(!qs.length)continue;c.q=qs[rint(qs.length)]}
+    if(nd.includes('q')){const qs=G.players.slice(1).map((Q       )=>Q.id).filter(q=>alive(q)&&(nd!=='qa'||G.players[q].ai));if(!qs.length)continue;c.q=qs[rint(qs.length)]}
     P.choice=c;P.lastChoice=k;P.choiceNext=G.turn+10+rint(8);return}};
 const _resolveChoice=resolveChoice;
 window.resolveChoice=function(i){const had=!!G.players[0].choice;_resolveChoice(i);if(had&&!G.players[0].choice)addXP(0,3)};
@@ -261,8 +261,8 @@ window.attack=function(a,c,r){const dU=unitAt(c,r),tc=cityAt(c,r),tOwner=dU?dU.o
   if(a.owner!==WILD&&G.players[a.owner]&&G.units.includes(a)){if(dU&&!G.units.includes(dU))addXP(a.owner,1);if(tc&&G.cities.includes(tc)&&tc.owner===a.owner&&tOwner!==a.owner)addXP(a.owner,4)}};
 const _odds=odds;window.odds=function(a,c,r){CUR=a;try{return _odds(a,c,r)}finally{CUR=null}};
 const _defStrength=defStrength;
-window.defStrength=function(d,ct){let v=_defStrength(d,ct);if(d.owner!==WILD&&G.players[d.owner])v*=1+perkVal(d.owner,'def')+(kn(d.owner,'temper')?.1:0);if(CUR)v/=atkMult(CUR,d.owner);return v};
-const _cityStrength=cityStrength;window.cityStrength=function(ct){const v=_cityStrength(ct);return CUR?v/atkMult(CUR,ct.owner):v};
+window.defStrength=function(d,ct     ){let v=_defStrength(d,ct);if(d.owner!==WILD&&G.players[d.owner])v*=1+perkVal(d.owner,'def')+(kn(d.owner,'temper')?.1:0);if(CUR)v/=atkMult(CUR,d.owner);return v};
+const _cityStrength=cityStrength;window.cityStrength=function(ct     ){const v=_cityStrength(ct);return CUR?v/atkMult(CUR,ct.owner):v};
 const _updVis=updVis;
 window.updVis=function(p){_updVis(p);const P=G&&G.players[p];if(!P)return;
   const mark=(c,r,R)=>{for(const[nc,nr]of within(c,r,R)){const k=idx(nc,nr);P.vis[k]=1;P.exp[k]=1}};
@@ -276,7 +276,7 @@ window.tileYield=function(t,p,turn){if(turn==null)turn=G.turn;const y=_tileYield
   const w=wxAt(t.c,t.r,turn);if(w){if(w.k==='rain'&&y.f>=1)y.f++;else if(!alm&&(w.k==='heat'||w.k==='snow')&&y.f>=1)y.f--;else if(!alm&&w.k==='storm'&&y.o>=1)y.o--}
   return y};
 const _cityYield=cityYield;
-window.cityYield=function(ct){const y=_cityYield(ct);const p=ct.owner;if(!ct.rooted||!G.players[p])return y;let f=0,o=0,l=0;
+window.cityYield=function(ct     ){const y=_cityYield(ct);const p=ct.owner;if(!ct.rooted||!G.players[p])return y;let f=0,o=0,l=0;
   if(ct.b.filter(b=>BLD[b]&&BLD[b].kind==='ground').length>=3){o+=perkVal(p,'gwO');f+=perkVal(p,'gwF');l+=perkVal(p,'gwL')}
   f+=perkVal(p,'hf');o+=perkVal(p,'ho');l+=perkVal(p,'hl');if(kn(p,'longcount'))l+=1;
   const ro=perkVal(p,'roadO'),rl=perkVal(p,'roadL')+(kn(p,'roadsong')?1:0);if(ro||rl){const n=routesOf(ct).filter(rt=>routeState(rt)==='open').length;o+=n*ro;l+=n*rl}
@@ -284,9 +284,9 @@ window.cityYield=function(ct){const y=_cityYield(ct);const p=ct.owner;if(!ct.roo
   y.f+=f;y.o+=o;y.l+=l;y.net+=f;return y};
 const _shardLum=shardLum;window.shardLum=function(p){const n=G.shards.filter(s=>s.holder===p).length;return _shardLum(p)+n*(perkVal(p,'shard')+(kn(p,'resonance')?1:0))};
 const _score=score;window.score=function(p){const P=G.players[p];return _score(p)+(P&&P.x?P.x.tech.length*2+(P.x.rank-1)*5:0)};
-const _buildOptions=buildOptions;window.buildOptions=function(ct,all){return _buildOptions(ct,all).filter(k=>!LOCK[k]||kn(ct.owner,LOCK[k]))};
-const _foundCity=foundCity;window.foundCity=function(u){const p=u.owner;const ct=_foundCity(u);if(ct)addXP(p,3);return ct};
-const _complete=complete;window.complete=function(ct,it){const ok=_complete(ct,it);if(ok&&BLD[it])addXP(ct.owner,1);return ok};
+const _buildOptions=buildOptions;window.buildOptions=function(ct     ,all){return _buildOptions(ct,all).filter(k=>!LOCK[k]||kn(ct.owner,LOCK[k]))};
+const _foundCity=foundCity;window.foundCity=function(u     ){const p=u.owner;const ct=_foundCity(u);if(ct)addXP(p,3);return ct};
+const _complete=complete;window.complete=function(ct     ,it){const ok=_complete(ct,it);if(ok&&BLD[it])addXP(ct.owner,1);return ok};
 const _pickCard=pickCard;window.pickCard=function(p,k){const had=G.players[p].cards.length;_pickCard(p,k);if(G.players[p].cards.length>had)addXP(p,2)};
 
 // ================= Turn flow =================
@@ -304,7 +304,7 @@ window.tickEvent=function(){_tickEvent();try{
   const s=seasonAt(G.turn);if(G.turn>1&&s!==seasonAt(G.turn-1))log(`${SEASONS[s].n} begins. ${SEASONS[s].d}`,'all');
   tickWeather();tickDeals();
   for(const Q of G.players)if(Q.x&&Q.x.surprise&&Q.x.surprise.until<G.turn)Q.x.surprise=null;
-  const humans=G.players.filter(Q=>!Q.ai).map(Q=>Q.id);for(const h of humans)asSlot(h,aiDiplo);
+  const humans=G.players.filter((Q       )=>!Q.ai).map((Q       )=>Q.id);for(const h of humans)asSlot(h,aiDiplo);
   for(const Q of G.players.slice())if(Q.ai&&alive(Q.id))asSlot(Q.id,aiEvent);
   }catch(e){console.warn(e)}};
 const _endTurn=endTurn;
@@ -393,7 +393,7 @@ window.dipHTML=function(q){let h=_dipHTML(q);if(!h||!alive(q))return h;try{const
   const rk=Q.x&&Q.x.rank>1?`<span class="tag">Leader rank ${ROMAN[Q.x.rank]}</span>`:'';
   if(bits.length||rk)h+=`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px">${rk}${bits.join('')}</div>`}catch(e){console.warn(e)}return h};
 const _cityPanel=cityPanel;
-window.cityPanel=function(ct){let h=_cityPanel(ct);try{if(ct.owner!==0||!ct.rooted)return h;
+window.cityPanel=function(ct     ){let h=_cityPanel(ct);try{if(ct.owner!==0||!ct.rooted)return h;
   const locked=Object.keys(LOCK).filter(b=>!kn(0,LOCK[b])&&!ct.b.includes(b)).map(b=>`${BLD[b].n} (${TECH[LOCK[b]].n})`);
   h+=`<div class="note">This hearth gathers <b>${loreOf(ct)} lore</b> a turn.${locked.length?` Still to unlock in the <a href="#" data-dmx="lore">Lore tree</a>: ${locked.join(', ')}.`:''}</div>`}catch(e){console.warn(e)}return h};
 const _climateHTML=climateHTML;

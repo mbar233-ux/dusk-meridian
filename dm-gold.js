@@ -46,7 +46,7 @@ if(typeof PORTRAITS==='object')PORTRAITS.gold=[
   {skin:'#e6c3a6',hair:'#f2efe6',robe:'#c79a3c',trim:'#fde9b8',age:1,eyes:'calm',hair_:'bun',beard:'#f2efe6',held:'book'}];
 
 const isGold=p=>!!(G&&G.players[p]&&G.players[p].gold);
-const goldId=()=>G?G.players.findIndex(Q=>Q&&Q.gold):-1;
+const goldId=()=>G?G.players.findIndex((Q       )=>Q&&Q.gold):-1;
 const info=()=>G&&G.x&&G.x.gold;
 const knows=p=>!!(G&&G.players[p]&&G.players[p].secret);
 const human=p=>!!(G.players[p]&&!G.players[p].ai);
@@ -58,11 +58,11 @@ window.dmAttune=p=>(isGold(p)&&ab(p,'unison')?1:0)+(knows(p)?1:0);
 // wins). Along it, prefer open, calm spots about equally far from every crew, with some randomness.
 function pickSite(){
   const calm=(c,r)=>{for(let k=0;k<=10;k+=5)if(harsh(zoneAt(c,r,G.turn+k,1)))return false;return true};
-  const crews=[];for(let p=0;p<NPl();p++)if(alive(p))crews.push(G.cities.filter(x=>x.owner===p).concat(G.units.filter(u=>u.owner===p)));
+  const crews=[];for(let p=0;p<NPl();p++)if(alive(p))crews.push((G.cities.filter(x=>x.owner===p)                 ).concat(G.units.filter((u     )=>u.owner===p)));
   const near=(t,list)=>{let d=99;for(const o of list)d=Math.min(d,dist(o.c,o.r,t.c,t.r));return d};
   for(const far of[6,5,4,3]){
     const cands=G.tiles.filter(t=>TER[t.t].m<99&&t.owner===-1&&!cityAt(t.c,t.r)&&!shardAt(t.c,t.r)&&!G.cities.some(x=>dist(x.c,x.r,t.c,t.r)<far)
-      &&!G.units.some(u=>dist(u.c,u.r,t.c,t.r)<=1)&&nbrs(t.c,t.r).filter(([c,r])=>passable(c,r)).length>=4&&calm(t.c,t.r));
+      &&!G.units.some((u     )=>dist(u.c,u.r,t.c,t.r)<=1)&&nbrs(t.c,t.r).filter(([c,r])=>passable(c,r)).length>=4&&calm(t.c,t.r));
     const lane=cands.filter(t=>Math.abs(t.c+0.5*(t.r&1)-W/2)<=1.5);if(!lane.length&&far>3)continue;const pool=lane.length?lane:cands;if(!pool.length)continue;
     const sc=pool.map(t=>{const ds=crews.map(l=>near(t,l));const m=ds.reduce((a,b)=>a+b,0)/Math.max(1,ds.length);const v=ds.reduce((a,b)=>a+(b-m)*(b-m),0)/Math.max(1,ds.length);return{t,s:Math.sqrt(v)+Math.random()*1.5}});
     sc.sort((a,b)=>a.s-b.s);const top=sc.slice(0,Math.max(1,Math.ceil(sc.length*.3)));
@@ -120,10 +120,10 @@ window.tickEvent=function(){_tickEvent();try{if(!info()&&G.turn>=START.turn)emer
 const _shardLum=shardLum;
 window.shardLum=function(p){let v=_shardLum(p);if(isGold(p))v+=(ab(p,'unison')?4:2)*G.shards.filter(s=>s.holder===p).length;return v};
 const _cityYield=cityYield;
-window.cityYield=function(ct){const y=_cityYield(ct);if(ct.rooted&&isGold(ct.owner)){const f=START.f;y.f+=f;y.net+=f;y.o+=START.o;if(ab(ct.owner,'recall'))y.l+=1}return y};
+window.cityYield=function(ct     ){const y=_cityYield(ct);if(ct.rooted&&isGold(ct.owner)){const f=START.f;y.f+=f;y.net+=f;y.o+=START.o;if(ab(ct.owner,'recall'))y.l+=1}return y};
 const _defStrength=defStrength;
 let ATK=null;
-window.defStrength=function(d,ct){let v=_defStrength(d,ct);if(d&&isGold(d.owner)&&ab(d.owner,'gilded'))v*=1.15;if(ATK)v/=1.15;return v};
+window.defStrength=function(d,ct     ){let v=_defStrength(d,ct);if(d&&isGold(d.owner)&&ab(d.owner,'gilded'))v*=1.15;if(ATK)v/=1.15;return v};
 // Gilded Ranks: a Cantor attacker strikes 15% harder (applied, like dm-rules does, by easing the defender's strength).
 const _attack=attack;
 window.attack=function(a,c,r){const was=ATK;ATK=a&&isGold(a.owner)&&ab(a.owner,'gilded')&&!(unitAt(c,r)&&unitAt(c,r).owner===a.owner)?a:null;try{return _attack.apply(this,arguments)}finally{ATK=was}};
@@ -134,8 +134,8 @@ const nearMeridian=(c,r)=>Math.abs(c+0.5*(r&1)-W/2)<=START.band;
 const _siteScore=siteScore;
 window.siteScore=function(p,c,r,turn,self){if(isGold(p)&&!nearMeridian(c,r))return-1;return _siteScore.apply(this,arguments)};
 const _aiBuild=aiBuild;
-window.aiBuild=function(ct){const k=_aiBuild(ct);if(k!=='wayfarer'||!isGold(ct.owner))return k;const p=ct.owner;
-  if(G.cities.filter(x=>x.owner===p).length+G.units.filter(u=>u.owner===p&&u.type==='wayfarer').length<START.maxH)return k;const opts=buildOptions(ct);
+window.aiBuild=function(ct     ){const k=_aiBuild(ct);if(k!=='wayfarer'||!isGold(ct.owner))return k;const p=ct.owner;
+  if(G.cities.filter(x=>x.owner===p).length+G.units.filter((u     )=>u.owner===p&&u.type==='wayfarer').length<START.maxH)return k;const opts=buildOptions(ct);
   const gw=opts.filter(x=>BLD[x]&&BLD[x].kind==='ground');return gw.length?gw[Math.floor(Math.random()*gw.length)]:opts.includes('lancer')?'lancer':'warden'};
 // They are slow to trust anyone.
 const _mood=mood;
