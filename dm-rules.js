@@ -1,3 +1,4 @@
+// Built from src/dm-rules.ts by tools/ts/build.py. Edit the .ts, not this file.
 // Dusk Meridian: the Lore tree, hard choices for every crew, deeper diplomacy, leader ranks, seasons and weather.
 // Loaded by <script src="dm-rules.js"> right after the main game script, in both dusk-meridian.html and
 // dusk-meridian-online.html. It works by wrapping the main script's global functions, so the main file stays as it was.
@@ -23,7 +24,7 @@ function grant(x,k){if(x.tech.includes(k))return;for(const r of TECH[k].req)gran
 const kn=(p,k)=>{const P=G&&G.players[p];return!!(P&&P.x&&P.x.tech.includes(k))};
 function gx(){if(!G.x)G.x={wx:[]};if(!G.x.wx)G.x.wx=[];return G.x}
 const human=p=>{const P=G.players[p];return!!P&&!P.ai};
-const tell=(p,msg,cls)=>{if(human(p))pushLog(G.players[p],msg,cls)};
+const tell=(p,msg,cls )=>{if(human(p))pushLog(G.players[p],msg,cls)};
 const LN=p=>{const L=leaderOf(p);return L?L.n:`The ${FN[p]}`};
 
 // ================= Lore tree =================
@@ -100,7 +101,7 @@ const WX={
   heat:{n:'Heatwave',d:'-1 food on land that grows food.',s:[2],col:'rgba(240,140,70,.16)'},
   snow:{n:'Snowfall',d:'-1 food on land that grows food, and units caught in it start their turn with 1 less move.',s:[3],col:'rgba(235,242,255,.45)'},
 };
-function wxAt(c,r,turn){if(!G||!G.x||!G.x.wx||(turn!=null&&turn!==G.turn))return null;for(const w of G.x.wx)if(dist(c,r,w.c,w.r)<=w.rad)return w;return null}
+function wxAt(c,r,turn ){if(!G||!G.x||!G.x.wx||(turn!=null&&turn!==G.turn))return null;for(const w of G.x.wx)if(dist(c,r,w.c,w.r)<=w.rad)return w;return null}
 // Seasonal movement costs read straight from the turn, so host and guests always agree.
 {const baseM={};for(const k in TER)baseM[k]=TER[k].m;
   const extra={fen:0,ridge:3};for(const k in extra)Object.defineProperty(TER[k],'m',{get(){return baseM[k]+(G&&seasonAt(G.turn)===extra[k]?1:0)},enumerable:true,configurable:true})}
@@ -164,15 +165,15 @@ Object.assign(CHOICES,{
 });
 // AI rivals face the same choices. Their pick for each event (index), else random.
 const AI_OPT={cavein:0,glowcave:0,pilgrims:0,vein:1,moths:0,smiths:1,melt:0,comet:0,plague:0,drought:1,festival:1,rebellion:1,storm:0,fire:1,discovery:0,omen:1,harvest:0,raiders:1};
-rollChoice=function(){const P=G.players[0];if(!P||P.choice||G.turn<10||G.turn<(P.choiceNext||14)||Math.random()>0.3)return;
+window.rollChoice=function(){const P=G.players[0];if(!P||P.choice||G.turn<10||G.turn<(P.choiceNext||14)||Math.random()>0.3)return;
   const pool=[];for(const k in CHOICES){if(k===P.lastChoice)continue;const C=CHOICES[k];if(P.ai&&/q/.test(C.need||''))continue;if(C.when&&!C.when())continue;const w=C.w?C.w():1;if(w>0)pool.push([k,w])}
   for(let i=0;i<8&&pool.length;i++){let s=Math.random()*pool.reduce((a,x)=>a+x[1],0),k=pool[0][0];for(const[kk,w]of pool){s-=w;if(s<=0){k=kk;break}}
-    const C=CHOICES[k],nd=C.need||'',c={k};
+    const C=CHOICES[k],nd=C.need||'',c           ={k};
     if(nd.includes('ct')){const hs=G.cities.filter(x=>x.owner===0&&x.rooted&&(!C.pick||C.pick(x)));if(!hs.length)continue;c.ct=hs[rint(hs.length)].id}
     if(nd.includes('q')){const qs=G.players.slice(1).map(Q=>Q.id).filter(q=>alive(q)&&(nd!=='qa'||G.players[q].ai));if(!qs.length)continue;c.q=qs[rint(qs.length)]}
     P.choice=c;P.lastChoice=k;P.choiceNext=G.turn+10+rint(8);return}};
 const _resolveChoice=resolveChoice;
-resolveChoice=function(i){const had=!!G.players[0].choice;_resolveChoice(i);if(had&&!G.players[0].choice)addXP(0,3)};
+window.resolveChoice=function(i){const had=!!G.players[0].choice;_resolveChoice(i);if(had&&!G.players[0].choice)addXP(0,3)};
 function aiEvent(){const P=G.players[0];rollChoice();if(!P.choice)return;const c=choiceCtx(),C=CHOICES[c.k];P.choice=null;
   if(!C||(/ct/.test(C.need||'')&&(!c.ct||c.ct.owner!==0)))return;const i=AI_OPT[c.k]!=null?AI_OPT[c.k]:rint(C.o.length);try{C.o[Math.min(i,C.o.length-1)].f(c)}catch(e){console.warn(e)}addXP(0,3)}
 
@@ -213,7 +214,7 @@ function makeTreaty(q,act,d){const Q=FN[q];
   else if(DEALS[act.slice(4)]){const k=act.slice(4);const dl=startDeal(d,0,q,k,G.players[q].ai);log(`Trade deal with the ${Q}: each turn you send 3 ${DEALS[k].give} and get ${dl.rate} ${DEALS[k].get}, until turn ${dl.until}.`)}
   addXP(0,2);if(!QUIET)sfx('chime')}
 const _diplo=diplo;
-diplo=function(act,q){if(!G.players[q]||!alive(q))return;const d=dipRec(q),Q=G.players[q],P=G.players[0];
+window.diplo=function(act,q){if(!G.players[q]||!alive(q))return;const d=dipRec(q),Q=G.players[q],P=G.players[0];
   // Answering an offer they made.
   if(act==='decline'){if(d.offer&&d.offer.by===q){d.offer=null;log(`You turned down the ${FN[q]} offer.`);if(!Q.ai)pushLog(Q,`The ${FN[0]} turned down your offer.`)}refresh();save();return}
   if(Q.ai&&d.offer&&d.offer.by===q&&d.offer.act===act){d.offer=null;makeTreaty(q,act,d);refresh();save();return}
@@ -244,9 +245,9 @@ diplo=function(act,q){if(!G.players[q]||!alive(q))return;const d=dipRec(q),Q=G.p
   if(act==='ally'){if(op>=1&&Math.random()<m-0.15)makeTreaty(q,'ally',d);else no(`The ${FN[q]} are not ready to fight beside you.`)}
   else{const k=act.slice(4);const short=k==='LO'?G.players[q].lum<0:false;if(!short&&Math.random()<m+0.25)makeTreaty(q,act,d);else no(`The ${FN[q]} decline the trade deal.`)}
   refresh();save()};
-const _mood=mood;mood=function(q){let m=_mood(q);const d=dipRec(q);if(d.ally)m+=0.2;if(d.deal)m+=0.1;return m};
+const _mood=mood;window.mood=function(q){let m=_mood(q);const d=dipRec(q);if(d.ally)m+=0.2;if(d.deal)m+=0.1;return m};
 const _opinion=opinion;
-opinion=function(q){const o=_opinion(q);const P=G.players[q];if(!P||P.leader==null||!G.players[0])return o;const d=dipRec(q);let v=o.v;const why=o.why?[o.why]:[];const x0=G.players[0].x;
+window.opinion=function(q){const o=_opinion(q);const P=G.players[q];if(!P||P.leader==null||!G.players[0])return o;const d=dipRec(q);let v=o.v;const why=o.why?[o.why]:[];const x0=G.players[0].x;
   if(x0&&x0.betray){v-=Math.min(2,x0.betray);why.push('you betray your friends')}
   if(d.ally){v+=1;why.push('you are allies')}if(d.deal){v+=1;why.push('you keep a trade deal')}
   if(kn(0,'envoys')){v+=1;why.push('your envoys are courteous')}const pv=perkVal(0,'op');if(pv){v+=pv;why.push('your leader is well loved')}
@@ -256,41 +257,41 @@ opinion=function(q){const o=_opinion(q);const P=G.players[q];if(!P||P.leader==nu
 let CUR=null;
 function atkMult(a,tOwner){if(!a||!G.players[a.owner]||a.owner===WILD)return 1;let m=1+perkVal(a.owner,'atk')+(kn(a.owner,'temper')?.15:0);const s=G.players[a.owner].x&&G.players[a.owner].x.surprise;if(s&&s.q===tOwner&&s.until>=G.turn)m*=1.5;return m}
 const _attack=attack;
-attack=function(a,c,r){const dU=unitAt(c,r),tc=cityAt(c,r),tOwner=dU?dU.owner:tc?tc.owner:-1;CUR=a;try{_attack(a,c,r)}finally{CUR=null}
+window.attack=function(a,c,r){const dU=unitAt(c,r),tc=cityAt(c,r),tOwner=dU?dU.owner:tc?tc.owner:-1;CUR=a;try{_attack(a,c,r)}finally{CUR=null}
   if(a.owner!==WILD&&G.players[a.owner]&&G.units.includes(a)){if(dU&&!G.units.includes(dU))addXP(a.owner,1);if(tc&&G.cities.includes(tc)&&tc.owner===a.owner&&tOwner!==a.owner)addXP(a.owner,4)}};
-const _odds=odds;odds=function(a,c,r){CUR=a;try{return _odds(a,c,r)}finally{CUR=null}};
+const _odds=odds;window.odds=function(a,c,r){CUR=a;try{return _odds(a,c,r)}finally{CUR=null}};
 const _defStrength=defStrength;
-defStrength=function(d,ct){let v=_defStrength(d,ct);if(d.owner!==WILD&&G.players[d.owner])v*=1+perkVal(d.owner,'def')+(kn(d.owner,'temper')?.1:0);if(CUR)v/=atkMult(CUR,d.owner);return v};
-const _cityStrength=cityStrength;cityStrength=function(ct){const v=_cityStrength(ct);return CUR?v/atkMult(CUR,ct.owner):v};
+window.defStrength=function(d,ct){let v=_defStrength(d,ct);if(d.owner!==WILD&&G.players[d.owner])v*=1+perkVal(d.owner,'def')+(kn(d.owner,'temper')?.1:0);if(CUR)v/=atkMult(CUR,d.owner);return v};
+const _cityStrength=cityStrength;window.cityStrength=function(ct){const v=_cityStrength(ct);return CUR?v/atkMult(CUR,ct.owner):v};
 const _updVis=updVis;
-updVis=function(p){_updVis(p);const P=G&&G.players[p];if(!P)return;
+window.updVis=function(p){_updVis(p);const P=G&&G.players[p];if(!P)return;
   const mark=(c,r,R)=>{for(const[nc,nr]of within(c,r,R)){const k=idx(nc,nr);P.vis[k]=1;P.exp[k]=1}};
   if(perkVal(p,'sight')){for(const u of G.units)if(u.owner===p)mark(u.c,u.r,UT[u.type].sight+1);for(const ct of G.cities)if(ct.owner===p)mark(ct.c,ct.r,3)}
   for(let q=0;q<NPl();q++)if(q!==p&&allied(p,q)){for(const u of G.units)if(u.owner===q)mark(u.c,u.r,2);for(const ct of G.cities)if(ct.owner===q)mark(ct.c,ct.r,2)}};
 const _tileYield=tileYield;
-tileYield=function(t,p,turn){if(turn==null)turn=G.turn;const y=_tileYield(t,p,turn);const s=seasonAt(turn),alm=p>=0&&kn(p,'almanac');
+window.tileYield=function(t,p,turn){if(turn==null)turn=G.turn;const y=_tileYield(t,p,turn);const s=seasonAt(turn),alm=p>=0&&kn(p,'almanac');
   if(s===1&&(t.t==='meadow'||t.t==='grove')&&y.f>=1)y.f++;
   if(s===2){if(t.t==='glass')y.l++;if(!alm&&t.t==='meadow'&&y.f>=2)y.f--}
   if(s===3&&!alm&&t.t==='sea'&&y.f>=1)y.f--;
   const w=wxAt(t.c,t.r,turn);if(w){if(w.k==='rain'&&y.f>=1)y.f++;else if(!alm&&(w.k==='heat'||w.k==='snow')&&y.f>=1)y.f--;else if(!alm&&w.k==='storm'&&y.o>=1)y.o--}
   return y};
 const _cityYield=cityYield;
-cityYield=function(ct){const y=_cityYield(ct);const p=ct.owner;if(!ct.rooted||!G.players[p])return y;let f=0,o=0,l=0;
+window.cityYield=function(ct){const y=_cityYield(ct);const p=ct.owner;if(!ct.rooted||!G.players[p])return y;let f=0,o=0,l=0;
   if(ct.b.filter(b=>BLD[b]&&BLD[b].kind==='ground').length>=3){o+=perkVal(p,'gwO');f+=perkVal(p,'gwF');l+=perkVal(p,'gwL')}
   f+=perkVal(p,'hf');o+=perkVal(p,'ho');l+=perkVal(p,'hl');if(kn(p,'longcount'))l+=1;
   const ro=perkVal(p,'roadO'),rl=perkVal(p,'roadL')+(kn(p,'roadsong')?1:0);if(ro||rl){const n=routesOf(ct).filter(rt=>routeState(rt)==='open').length;o+=n*ro;l+=n*rl}
   if(perkVal(p,'harshF')&&harsh(zoneAt(ct.c,ct.r,G.turn)))f+=perkVal(p,'harshF');
   y.f+=f;y.o+=o;y.l+=l;y.net+=f;return y};
-const _shardLum=shardLum;shardLum=function(p){const n=G.shards.filter(s=>s.holder===p).length;return _shardLum(p)+n*(perkVal(p,'shard')+(kn(p,'resonance')?1:0))};
-const _score=score;score=function(p){const P=G.players[p];return _score(p)+(P&&P.x?P.x.tech.length*2+(P.x.rank-1)*5:0)};
-const _buildOptions=buildOptions;buildOptions=function(ct,all){return _buildOptions(ct,all).filter(k=>!LOCK[k]||kn(ct.owner,LOCK[k]))};
-const _foundCity=foundCity;foundCity=function(u){const p=u.owner;const ct=_foundCity(u);if(ct)addXP(p,3);return ct};
-const _complete=complete;complete=function(ct,it){const ok=_complete(ct,it);if(ok&&BLD[it])addXP(ct.owner,1);return ok};
-const _pickCard=pickCard;pickCard=function(p,k){const had=G.players[p].cards.length;_pickCard(p,k);if(G.players[p].cards.length>had)addXP(p,2)};
+const _shardLum=shardLum;window.shardLum=function(p){const n=G.shards.filter(s=>s.holder===p).length;return _shardLum(p)+n*(perkVal(p,'shard')+(kn(p,'resonance')?1:0))};
+const _score=score;window.score=function(p){const P=G.players[p];return _score(p)+(P&&P.x?P.x.tech.length*2+(P.x.rank-1)*5:0)};
+const _buildOptions=buildOptions;window.buildOptions=function(ct,all){return _buildOptions(ct,all).filter(k=>!LOCK[k]||kn(ct.owner,LOCK[k]))};
+const _foundCity=foundCity;window.foundCity=function(u){const p=u.owner;const ct=_foundCity(u);if(ct)addXP(p,3);return ct};
+const _complete=complete;window.complete=function(ct,it){const ok=_complete(ct,it);if(ok&&BLD[it])addXP(ct.owner,1);return ok};
+const _pickCard=pickCard;window.pickCard=function(p,k){const had=G.players[p].cards.length;_pickCard(p,k);if(G.players[p].cards.length>had)addXP(p,2)};
 
 // ================= Turn flow =================
 const _endPhase=endPhase;
-endPhase=function(p){const before=G.shards.map(s=>s.holder);_endPhase(p);const P=G.players[p];if(!P)return;
+window.endPhase=function(p){const before=G.shards.map(s=>s.holder);_endPhase(p);const P=G.players[p];if(!P)return;
   try{G.shards.forEach((s,i)=>{if(s.holder===p&&before[i]!==p)addXP(p,5)});const x=X(p);let g=loreRate(p);if(P.ai)g=Math.round(g*DIFF[G.opt.diff]);x.lore+=g;
     if(P.ai&&!x.res)x.res=aiResearch(p);
     if(x.res&&canStudy(p,x.res)){const c=techCost(p,x.res);if(x.lore>=c){x.lore-=c;const k=x.res;x.res=null;learn(p,k);if(P.ai)x.res=aiResearch(p)}}
@@ -299,7 +300,7 @@ endPhase=function(p){const before=G.shards.map(s=>s.holder);_endPhase(p);const P
     if(x.res)x.nagT=0}catch(e){console.warn(e)}};
 // Runs once per turn, right after the turn counter moves on.
 const _tickEvent=tickEvent;
-tickEvent=function(){_tickEvent();try{
+window.tickEvent=function(){_tickEvent();try{
   const s=seasonAt(G.turn);if(G.turn>1&&s!==seasonAt(G.turn-1))log(`${SEASONS[s].n} begins. ${SEASONS[s].d}`,'all');
   tickWeather();tickDeals();
   for(const Q of G.players)if(Q.x&&Q.x.surprise&&Q.x.surprise.until<G.turn)Q.x.surprise=null;
@@ -307,22 +308,22 @@ tickEvent=function(){_tickEvent();try{
   for(const Q of G.players.slice())if(Q.ai&&alive(Q.id))asSlot(Q.id,aiEvent);
   }catch(e){console.warn(e)}};
 const _endTurn=endTurn;
-endTurn=function(){const t0=G&&G.turn;_endTurn();if(!G||G.turn===t0||MP.role==='client')return;
+window.endTurn=function(){const t0=G&&G.turn;_endTurn();if(!G||G.turn===t0||MP.role==='client')return;
   for(const u of G.units){const w=wxAt(u.c,u.r);if(w&&(w.k==='storm'||w.k==='snow'))u.moves=Math.max(1,u.moves-1);if((u.type==='outrider'||u.type==='glider')&&perkVal(u.owner,'fast'))u.moves++}
   save();if(!G.players[0].ai)refresh()};
 // Swapping seats online: keep player numbers inside the new state pointing at the right crews.
 const _swapSlots=swapSlots;
-swapSlots=function(a,b){_swapSlots(a,b);if(a===b||!G)return;const f=p=>p===a?b:p===b?a:p;
+window.swapSlots=function(a,b){_swapSlots(a,b);if(a===b||!G)return;const f=p=>p===a?b:p===b?a:p;
   for(const k in G.dip||{}){const d=G.dip[k];if(d&&d.deal)d.deal.payer=f(d.deal.payer)}
   for(const Q of G.players)if(Q.x&&Q.x.surprise)Q.x.surprise.q=f(Q.x.surprise.q)};
 
 // ================= Orders =================
 const _runCmd=runCmd;
-runCmd=function(m){if(m.a!=='x')return _runCmd(m);const x=X(0);if(!x)return;
+window.runCmd=function(m){if(m.a!=='x')return _runCmd(m);const x=X(0);if(!x)return;
   if(m.k==='study'){if(study(0,m.tk)){if(!QUIET)sfx('select');if(modalKind==='lore')openLore();refresh();save()}}};
 const _act=act;
 // The main act() skips orders that leave units, hearths and treaties unchanged; Lore-tree orders change other state, so send them directly.
-act=function(m){if(m.a!=='x')return _act(m);if(!G||G.over)return;if(!MP.live){runCmd(m);return}
+window.act=function(m){if(m.a!=='x')return _act(m);if(!G||G.over)return;if(!MP.live){runCmd(m);return}
   m.t=G.turn;m.sel=ui.sel;m.city=ui.city;m.confirm=ui.confirm;runCmd(m);
   if(MP.role==='client'){m.n=++MP.seq;MP.pending.push(m);mpWrite('dmseats/'+MP.pid,seatDoc)}else mpDirty()};
 
@@ -359,11 +360,11 @@ function openLore(){if(QUIET||!G)return;const x=X(0),rate=loreRate(0);const r=x.
   openModal(`${art}<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>Lore tree</h2><div class="sub">${x.lore} lore stored · +${rate} per turn${r?` · studying ${r.n} (${Math.max(0,c-x.lore)} to go${rate?`, about ${Math.max(1,Math.ceil((c-x.lore)/rate))} turns`:''})`:' · choose something to study'}</div>${r?`<div class="dm-bar"><i style="width:${Math.min(100,x.lore/c*100)}%"></i></div>`:''}</div><button class="btn" data-x="closem">Close<kbd>Esc</kbd></button></div>
   <p class="note">Every rooted hearth gathers lore each turn: 1, plus 1 for every 3 people, plus more from Sky Observatories, Halls of Roots and Scholars. Pick a study; it is learned as soon as enough lore is stored. Learning unlocks groundworks and lasting gifts. Insights (I) are separate: random gifts from the ark's memory, paid for with lumen.</p>
   <div class="dm-tree">${BRANCH.map((b,i)=>`<div class="dm-col"><h4>${b}</h4>${Object.keys(TECH).filter(k=>TECH[k].br===i).sort((a,b2)=>TECH[a].t-TECH[b2].t).map(techNode).join('')}</div>`).join('')}</div>`,'lore')}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dmx]');if(!b||b.disabled||!G)return;if(b.dataset.dmx==='study')act({a:'x',k:'study',tk:b.dataset.t});if(b.dataset.dmx==='lore')openLore()});
-document.addEventListener('keydown',e=>{if(!G||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target&&e.target.closest&&e.target.closest('input,textarea,select'))return;
+document.addEventListener('click',(e    )=>{const b=e.target.closest('[data-dmx]');if(!b||b.disabled||!G)return;if(b.dataset.dmx==='study')act({a:'x',k:'study',tk:b.dataset.t});if(b.dataset.dmx==='lore')openLore()});
+document.addEventListener('keydown',(e    )=>{if(!G||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target&&e.target.closest&&e.target.closest('input,textarea,select'))return;
   if(e.key.toLowerCase()==='l'&&$id('modal').hidden){openLore()}});
 const _openModal=openModal;
-openModal=function(html,kind){if(typeof html==='string'){
+window.openModal=function(html,kind){if(typeof html==='string'){
     if(kind==='ins')html=html.replace('There is no research tree. Each time','These are separate from the Lore tree (L). Each time');
     if(kind==='intro')html=html.replace('<p>No research tree. Lumen fills a meter, then the ark\'s memory offers 3 random insights. You keep one, so no two games grow the same way.</p>','<p>Lore from your hearths grows the Lore tree, which unlocks groundworks. Lumen fills a meter, then the ark\'s memory offers 3 random insights; you keep one, so no two games grow the same way.</p>')}
   return _openModal(html,kind)};
@@ -375,13 +376,13 @@ function seasonHTML(){const s=seasonAt(G.turn),S_=SEASONS[s];const g=gx();const 
   const near=g.wx.map(w=>{const ct=mine.find(c=>dist(c.c,c.r,w.c,w.r)<=w.rad+1);return ct?`<div><b>${WX[w.k].n}</b> over ${esc(ct.name)} until turn ${w.until}: ${WX[w.k].d}</div>`:''}).filter(Boolean).join('');
   return`<div class="dm-box"><b class="h">${S_.n}</b> <span class="sub">${seasonLeft(G.turn)} turn${seasonLeft(G.turn)===1?'':'s'} left, then ${SEASONS[(s+1)%4].n}</span><div>${S_.d}</div>${near}${kn(0,'almanac')?'<div class="sub">The Almanac shields your land from food and ore lost to seasons and weather.</div>':''}</div>`}
 const _overview=overview;
-overview=function(){let h=_overview();try{const x=X(0);const r=x.res&&TECH[x.res];
+window.overview=function(){let h=_overview();try{const x=X(0);const r=x.res&&TECH[x.res];
   const lore=`<div class="dm-box"><b class="h">Lore</b> <span class="sub">${x.lore} stored · +${loreRate(0)} a turn · ${x.tech.length} of ${Object.keys(TECH).length} learned</span><div>${r?`Studying <b>${r.n}</b>: ${Math.min(x.lore,techCost(0,x.res))}/${techCost(0,x.res)}`:'Nothing being studied.'} <button class="btn" style="padding:3px 10px;font-size:12px" data-dmx="lore">Lore tree</button></div></div>`;
   const add=`<div style="display:flex;flex-direction:column;gap:8px">${rankHTML(0)}${lore}${seasonHTML()}</div>`;
   const i=h.indexOf('<div class="climate z-dusk">');h=i>=0?h.slice(0,i)+add+h.slice(i):h+add}catch(e){console.warn(e)}return h};
 const _dipHTML=dipHTML;
-dipHTML=function(q){let h=_dipHTML(q);if(!h||!alive(q))return h;try{const d=dipRec(q),Q=G.players[q];
-  const b=(a,l,dis)=>`<button class="btn" style="padding:4px 10px;font-size:12px" data-dip="${a}:${q}" ${dis?'disabled':''}>${l}</button>`;const bits=[];
+window.dipHTML=function(q){let h=_dipHTML(q);if(!h||!alive(q))return h;try{const d=dipRec(q),Q=G.players[q];
+  const b=(a,l,dis )=>`<button class="btn" style="padding:4px 10px;font-size:12px" data-dip="${a}:${q}" ${dis?'disabled':''}>${l}</button>`;const bits=[];
   if(d.offer&&d.offer.by===q&&Q.ai)bits.push(`<span style="font-weight:700;font-size:12.5px">They offer ${OFFER_NM[d.offer.act]||d.offer.act}.</span>${b(d.offer.act,'Accept')}${b('decline','Decline')}`);
   else if(d.offer&&d.offer.by===q&&!Q.ai&&(d.offer.act==='ally'||d.offer.act.startsWith('deal')))bits.push(`${b(d.offer.act,d.offer.act==='ally'?'Accept their alliance':'Accept their trade deal')}${b('decline','Decline')}`);
   if(d.s==='pact'){if(d.ally)bits.push(`<span class="tag" style="color:var(--good)">Allies</span>${b('betray','Betray the alliance')}`);
@@ -392,18 +393,18 @@ dipHTML=function(q){let h=_dipHTML(q);if(!h||!alive(q))return h;try{const d=dipR
   const rk=Q.x&&Q.x.rank>1?`<span class="tag">Leader rank ${ROMAN[Q.x.rank]}</span>`:'';
   if(bits.length||rk)h+=`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px">${rk}${bits.join('')}</div>`}catch(e){console.warn(e)}return h};
 const _cityPanel=cityPanel;
-cityPanel=function(ct){let h=_cityPanel(ct);try{if(ct.owner!==0||!ct.rooted)return h;
+window.cityPanel=function(ct){let h=_cityPanel(ct);try{if(ct.owner!==0||!ct.rooted)return h;
   const locked=Object.keys(LOCK).filter(b=>!kn(0,LOCK[b])&&!ct.b.includes(b)).map(b=>`${BLD[b].n} (${TECH[LOCK[b]].n})`);
   h+=`<div class="note">This hearth gathers <b>${loreOf(ct)} lore</b> a turn.${locked.length?` Still to unlock in the <a href="#" data-dmx="lore">Lore tree</a>: ${locked.join(', ')}.`:''}</div>`}catch(e){console.warn(e)}return h};
 const _climateHTML=climateHTML;
-climateHTML=function(c,r){let h=_climateHTML(c,r);try{const w=wxAt(c,r);const s=SEASONS[seasonAt(G.turn)];h+=`<div class="note"><b>${s.n}:</b> ${s.d}${w?` <b>${WX[w.k].n}</b> here until turn ${w.until}: ${WX[w.k].d}`:''}</div>`}catch(e){}return h};
+window.climateHTML=function(c,r){let h=_climateHTML(c,r);try{const w=wxAt(c,r);const s=SEASONS[seasonAt(G.turn)];h+=`<div class="note"><b>${s.n}:</b> ${s.d}${w?` <b>${WX[w.k].n}</b> here until turn ${w.until}: ${WX[w.k].d}`:''}</div>`}catch(e){}return h};
 const _refresh=refresh;
-refresh=function(){_refresh();if(!G||QUIET)return;try{const s=seasonAt(G.turn),el=$id('sSeason'),lb=$id('sSeasonL');
+window.refresh=function(){_refresh();if(!G||QUIET)return;try{const s=seasonAt(G.turn),el=$id('sSeason'),lb=$id('sSeasonL');
   if(el){el.textContent=SEASONS[s].n;lb.textContent=`Season · ${seasonLeft(G.turn)} left`;el.parentElement.title=SEASONS[s].d}
   const x=X(0),bl=$id('bLore');if(bl){const ready=!x.res&&Object.keys(TECH).some(k=>canStudy(0,k));bl.classList.toggle('glow',ready);bl.innerHTML=`${ready?'Lore: choose':'Lore'}<kbd>L</kbd>`}}catch(e){console.warn(e)}};
 // Weather on the map: a soft wash over the affected tiles, with falling rain or snow, dust for storms, shimmer for heat.
 const _draw=draw;
-draw=function(){_draw();try{drawWx()}catch(e){}};
+window.draw=function(){_draw();try{drawWx()}catch(e){}};
 function drawWx(){const g=G&&G.x;if(!g||!g.wx||!g.wx.length)return;const z=ui.cam.z,P=G.players[0],now=performance.now();
   ctx.setTransform(dpr*z,0,0,dpr*z,-ui.cam.x*z*dpr,-ui.cam.y*z*dpr);
   for(const w of g.wx){const tiles=within(w.c,w.r,w.rad).filter(([c,r])=>P.exp[idx(c,r)]);if(!tiles.length)continue;

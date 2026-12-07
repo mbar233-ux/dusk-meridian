@@ -186,11 +186,11 @@ kbd{font-family:var(--f-body);font-size:10px;font-weight:700;border:1px solid cu
 <div id="modal" hidden><div class="sheet" id="sheet"></div></div>
 
 <script src="audio.js"></script>
-<script>
+<script>/* BEGIN main: built from src/main.ts by tools/ts/build.py. Edit the .ts, not this. */
 "use strict";
 // ================= Rules data =================
 let W=30,H=22;const SQ3=Math.sqrt(3),HS=30,PAD=14;
-const TER={
+const TER                   ={
   sea:{n:'Glimmer Sea',f:1,o:0,l:0,m:99,d:1,col:'#8ebfee'},
   meadow:{n:'Mossmeadow',f:2,o:0,l:0,m:1,d:1,col:'#cbe98f'},
   grove:{n:'Puffwood',f:1,o:1,l:0,m:2,d:1.25,col:'#7fcf98'},
@@ -302,7 +302,7 @@ const fk=p=>FACTION[p]?FACTION[p].k:'';
 function applyOrder(o){o=fullOrder(o);FORDER=o.slice();for(const key of['PCOL','PINK','FN','NAMES','FACTION','AIP']){const arr={PCOL,PINK,FN,NAMES,FACTION,AIP}[key];arr.splice(0,o.length,...o.map(i=>i===GOLDC&&GOLDB?GOLDB[key]:BASE[key][i]))}
   for(let i=0;i<o.length;i++){SH[i]=i?SHN[o[i]]:'Your';THE[i]=i?THEN[o[i]]:'you'}
   const st=document.documentElement.style;st.setProperty('--compact',PCOL[0]);st.setProperty('--compact-ink',PINK[0]);st.setProperty('--synod',PCOL[1]);st.setProperty('--synod-ink',PINK[1])}
-const AGENDAS={
+const AGENDAS                   ={
   scholar:{n:'Keeper of Lore',d:'Admires rivals who gather many insights, and looks down on those who gather few.',op:q=>{const a=G.players[0].cards.length,b=G.players[q].cards.length;return a>=b+2?[2,'you are learned']:a<b-1?[-1,'you know little']:[0,'']}},
   builder:{n:'Hearthwright',d:'Values big, well-built hearths, and hates anyone who strikes at hearths or troops.',op:q=>{const d=dipRec(q);if(d.hits>2)return[-2,'you attack their people'];const mine=G.cities.filter(c=>c.owner===0);const avg=mine.length?mine.reduce((a,c)=>a+c.b.length,0)/mine.length:0;return avg>=4?[2,'your hearths are well built']:avg>=2?[1,'your hearths are growing']:[0,'']}},
   warlord:{n:'Ash Marshal',d:'Respects a strong army and scorns a weak one.',op:q=>{const a=armyPow(0),b=armyPow(q);return a>=b*1.1?[2,'your army is strong']:a<b*0.6?[-2,'your army is weak']:[0,'']}},
@@ -369,7 +369,7 @@ const EVENTS={
   bloom:{n:'Bloom tide',dur:4,d:'The dusk band widens by 3 tiles, and its extra food spreads with it.'},
 };
 const evAt=t=>G&&G.event&&t>=G.event.at&&t<=G.event.until?G.event.k:null;
-function zoneAt(c,r,t,raw){const dx=(c+0.5*(r&1))-lightPos(t);const e=raw?null:evAt(t);const HS_=harshAt(t);const b=e==='bloom'?6:BAND,hs=e==='flare'?Math.max(6,HS_-2):HS_,hn=e==='longfrost'?Math.max(6,HS_-2):HS_;
+function zoneAt(c,r,t,raw ){const dx=(c+0.5*(r&1))-lightPos(t);const e=raw?null:evAt(t);const HS_=harshAt(t);const b=e==='bloom'?6:BAND,hs=e==='flare'?Math.max(6,HS_-2):HS_,hn=e==='longfrost'?Math.max(6,HS_-2):HS_;
   const z=dx>hs?'scorch':dx>b?'sun':dx>=-b?'dusk':dx>=-hn?'night':'frost';return(z==='frost'&&inLane(c,r))?'night':(z==='scorch'&&inLane(c,r))?'sun':z}
 const harsh=z=>z==='frost'||z==='scorch';
 
@@ -408,7 +408,7 @@ function artWrap(svg,cls,src){return`<span class="art ${cls}">${svg}<img src="${
 // ================= Leader portraits =================
 // Hand-built SVG busts: a faction backdrop, then robe, face and each leader's own headwear and keepsake.
 let PID=0;
-const PORTRAITS={
+const PORTRAITS                   ={
   compact:[
     {skin:'#f3c9a8',hair:'#c9c3d6',robe:'#f07a55',trim:'#fde3b0',age:1,eyes:'calm',hair_:'bun',acc:'specs',held:'book'},
     {skin:'#d9a07a',hair:'#5b3a2a',robe:'#e0663f',trim:'#ffd68c',eyes:'warm',hair_:'cap',beard:'#5b3a2a',held:'lantern'},
@@ -425,7 +425,7 @@ const PORTRAITS={
     {skin:'#c48a64',hair:'#6b5a4e',robe:'#b04f7c',trim:'#e8c48a',age:1,eyes:'warm',hair_:'cap',beard:'#6b5a4e',held:'lantern'},
     {skin:'#ecd2bd',hair:'#3b2e3a',robe:'#a3486f',trim:'#cfe8b0',eyes:'closed',hair_:'veil',mark:'lamp'},
     {skin:'#9a6a4c',hair:'#2a2024',robe:'#8a3c60',trim:'#d9b27a',eyes:'stern',hair_:'helm',scar:1}]};
-function portraitSVG(fac,li,cls){const P=(PORTRAITS[fac]||PORTRAITS.compact)[li]||PORTRAITS.compact[0];const id='pt'+(++PID);const g=[];
+function portraitSVG(fac,li,cls ){const P=(PORTRAITS[fac]||PORTRAITS.compact)[li]||PORTRAITS.compact[0];const id='pt'+(++PID);const g=[];
   // backdrop
   const bg=fac==='synod'?['#ecc9a6','#c98471','#6e4a5c']:fac==='nomad'?['#e3ecef','#a9c6d2','#62849a']:fac==='delver'?['#d9cbd2','#8f7a8c','#3f3445']:['#efe2d2','#d8bcc2','#8f87aa'];
   g.push(`<defs><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset=".6" stop-color="${bg[1]}"/><stop offset="1" stop-color="${bg[2]}"/></linearGradient>
@@ -507,7 +507,7 @@ const BART={
   workshop:`<rect x="14" y="30" width="30" height="18" fill="#c98b5e" stroke="#7a4a2a" stroke-width="1.5"/><path d="M11 31 L29 18 L47 31Z" fill="#8f6bd0" stroke="#4b3a80" stroke-width="1.5"/><rect x="36" y="14" width="5" height="10" fill="#7a6a80"/><circle cx="40" cy="10" r="3" fill="#e5e0ee"/><circle cx="44" cy="6" r="2.2" fill="#e5e0ee"/><rect x="20" y="36" width="8" height="12" fill="#5b3a22"/><path d="M48 46 l6 -10 M51 38 l6 2" stroke="#6b6b7a" stroke-width="2.4" stroke-linecap="round"/>`,
   lanternhouse:`<circle cx="32" cy="26" r="14" fill="#fff2b0" opacity=".7"/><rect x="22" y="24" width="20" height="24" rx="2" fill="#f4e4c8" stroke="#7a5a44" stroke-width="1.5"/><path d="M19 25 L32 12 L45 25Z" fill="#5d8fdc" stroke="#33508a" stroke-width="1.5"/><rect x="27" y="29" width="10" height="9" rx="2" fill="#ffd25a" stroke="#b07a1a" stroke-width="1.2"/><rect x="29" y="40" width="6" height="8" fill="#6b4a30"/>`,
   stockade:`${[12,19,26,33,40,47].map((x,i)=>`<path d="M${x} 48 V${26+(i%2)*3} l3 -4 l3 4 V48Z" fill="#b5835a" stroke="#6b4428" stroke-width="1.2"/>`).join('')}<path d="M10 36 H54 M10 42 H54" stroke="#6b4428" stroke-width="1.6"/>`,
-  market:`<ellipse cx="32" cy="46" rx="22" ry="5" fill="#c9a77a"/>${[[12,'#f07a55'],[26,'#efc94c'],[40,'#6f63db']].map(([x,c])=>`<rect x="${x+2}" y="34" width="10" height="12" fill="#f6ead6" stroke="#7a5a44" stroke-width="1"/><path d="M${x} 35 Q${x+7} 25 ${x+14} 35Z" fill="${c}"/><path d="M${x+3} 35 v-2 M${x+7} 35 v-3 M${x+11} 35 v-2" stroke="#fff" stroke-width="1.2"/>`).join('')}<circle cx="20" cy="42" r="2" fill="#e0603f"/><circle cx="34" cy="42" r="2" fill="#7bbf5a"/><circle cx="48" cy="42" r="2" fill="#ffd25a"/>`,
+  market:`<ellipse cx="32" cy="46" rx="22" ry="5" fill="#c9a77a"/>${([[12,'#f07a55'],[26,'#efc94c'],[40,'#6f63db']]                     ).map(([x,c])=>`<rect x="${x+2}" y="34" width="10" height="12" fill="#f6ead6" stroke="#7a5a44" stroke-width="1"/><path d="M${x} 35 Q${x+7} 25 ${x+14} 35Z" fill="${c}"/><path d="M${x+3} 35 v-2 M${x+7} 35 v-3 M${x+11} 35 v-2" stroke="#fff" stroke-width="1.2"/>`).join('')}<circle cx="20" cy="42" r="2" fill="#e0603f"/><circle cx="34" cy="42" r="2" fill="#7bbf5a"/><circle cx="48" cy="42" r="2" fill="#ffd25a"/>`,
   terraces:`<path d="M6 50 H58 V44 H50 V38 H40 V32 H24 V38 H14 V44 H6Z" fill="#a8d672" stroke="#5f8a3a" stroke-width="1.4"/><path d="M14 44 H50 M24 38 H40" stroke="#5f8a3a" stroke-width="1.2"/>${[[10,47],[18,41],[28,35],[36,35],[46,41],[54,47]].map(([x,y])=>`<path d="M${x} ${y} v-4 M${x-2} ${y-3} l2 1 l2 -1" stroke="#3f9a5c" stroke-width="1.3" fill="none"/>`).join('')}`,
   observatory:`<rect x="20" y="30" width="24" height="18" fill="#e9e2f4" stroke="#5a4f80" stroke-width="1.5"/><path d="M18 31 Q32 10 46 31Z" fill="#8f86b8" stroke="#3a2f6e" stroke-width="1.5"/><path d="M34 22 L48 10" stroke="#3a2f6e" stroke-width="4" stroke-linecap="round"/><path d="M50 6 l1 2 l2 1 l-2 1 l-1 2 l-1 -2 l-2 -1 l2 -1Z M10 12 l1 2 l2 1 l-2 1 l-1 2 l-1 -2 l-2 -1 l2 -1Z" fill="#ffd25a"/><rect x="28" y="38" width="8" height="10" rx="4" fill="#5a4f80"/>`,
   hall:`<rect x="12" y="28" width="40" height="20" fill="#f1e3cc" stroke="#7a5a44" stroke-width="1.5"/><path d="M8 29 L32 12 L56 29Z" fill="#3f9a5c" stroke="#2a6a3e" stroke-width="1.5"/><path d="M16 30 V48 M24 30 V48 M40 30 V48 M48 30 V48" stroke="#c9b08a" stroke-width="2.4"/><rect x="28" y="36" width="8" height="12" rx="4" fill="#6b4a30"/><path d="M14 50 q-4 4 -8 4 M50 50 q4 4 8 4 M24 50 q-2 5 -6 6" stroke="#8a5a34" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
@@ -523,15 +523,15 @@ const BART={
   forge:`<path d="M8 48 L32 18 L56 48Z" fill="#6f63db" stroke="#3a2f9e" stroke-width="1.5"/><path d="M32 18 V48" stroke="#3a2f9e" stroke-width="1"/><path d="M26 48 L32 34 L38 48Z" fill="#3b2a34"/><path d="M28 48 Q32 38 36 48" fill="#ff8a4d"/><rect x="40" y="42" width="12" height="4" rx="1" fill="#4a4a58"/><path d="M42 42 V38 H50 V42" fill="#5a5a6a"/><path d="M16 14 l2 -4 M48 12 l2 4" stroke="#ffb35c" stroke-width="1.6" stroke-linecap="round"/>`,
   loom:`<path d="M14 48 V18 M50 48 V18 M12 18 H52" stroke="#8a5a34" stroke-width="3" stroke-linecap="round"/>${[20,26,32,38,44].map(x=>`<path d="M${x} 18 V40" stroke="#c9bdf5" stroke-width="1"/>`).join('')}<rect x="18" y="26" width="28" height="12" fill="#5d8fdc" opacity=".85"/><path d="M24 32 l1.5 -3 l1.5 3 l-1.5 3Z M36 30 l1.5 -3 l1.5 3 l-1.5 3Z" fill="#ffd25a"/><circle cx="31" cy="34" r="1.4" fill="#fff"/>`,
 };
-function bldSVG(k,cls){const art=BART[k];if(!art)return'';const craft=BLD[k]&&BLD[k].kind==='craft';const id='bi'+(++PID);
+function bldSVG(k,cls ){const art=BART[k];if(!art)return'';const craft=BLD[k]&&BLD[k].kind==='craft';const id='bi'+(++PID);
   const sky=craft?['#e6e0f0','#cbc3dd','#a79fc0']:['#f0e4d4','#e2c9c0','#c9b39f'];
   return artWrap(`<svg class="art-fb" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a1a30" stop-opacity=".35"/></linearGradient></defs><g filter="url(#dmPastelS)"><rect width="64" height="64" fill="url(#${id})"/>${pastelStrokes(k,64,sky)}<path d="M0 50 Q32 44 64 50 V64 H0Z" fill="${craft?'#b9b1d2':'#a9c38a'}"/><ellipse cx="34" cy="50" rx="22" ry="4" fill="#4a3a40" opacity=".22" filter="url(#dmSoft2)"/><g stroke-opacity=".55">${art}</g><rect width="64" height="64" fill="url(#${id}l)" style="mix-blend-mode:soft-light"/><path d="M0 52 Q32 47 64 52" stroke="#fff" stroke-width="2" opacity=".25" fill="none"/></g><rect width="64" height="64" filter="url(#dmGrain)" opacity=".2"/></svg>`,cls||'bic',`buildings/${k}.webp`)}
 
 // ================= State =================
 let G=null;
 const ui={confirm:null,sel:null,city:null,tile:null,hover:null,reach:null,path:null,cam:{x:0,y:0,z:1},fx:[]};
-function mkPlayer(id,name){return{id,name,leader:id?Math.floor(Math.random()*3):(OPT.lead==='random'||OPT.lead==null||OPT.fac==='random'?Math.floor(Math.random()*3):+OPT.lead),seen:{},log:[],innate:FACTION[id].innate.slice(),cards:[],draft:null,picks:0,lum:0,exp:new Array(W*H).fill(0),vis:new Array(W*H).fill(0),ni:0,choir:0,ai:id!==0,knowsCap:false}}
-function newGame(seed,order){applyOpt(OPT);if(order)applyOrder(order);else{let f=FKEYS.indexOf(OPT.fac);if(f<0)f=Math.floor(Math.random()*NFAC);const rest=[0,1,2,3].filter(i=>i!==f);for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}applyOrder([f,...rest])}
+function mkPlayer(id,name)    {return{id,name,leader:id?Math.floor(Math.random()*3):(OPT.lead==='random'||OPT.lead==null||OPT.fac==='random'?Math.floor(Math.random()*3):+OPT.lead),seen:{},log:[],innate:FACTION[id].innate.slice(),cards:[],draft:null,picks:0,lum:0,exp:new Array(W*H).fill(0),vis:new Array(W*H).fill(0),ni:0,choir:0,ai:id!==0,knowsCap:false}}
+function newGame(seed,order ){applyOpt(OPT);if(order)applyOrder(order);else{let f=FKEYS.indexOf(OPT.fac);if(f<0)f=Math.floor(Math.random()*NFAC);const rest=[0,1,2,3].filter(i=>i!==f);for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}applyOrder([f,...rest])}
   let m=null,s=seed;for(let i=0;i<80&&!m;i++){m=genMap(s,1+OPT.rivals);if(!m)s=(s*31+7)>>>0}
   G={v:6,seed:s,ph:0.06,turn:1,tiles:m.tiles,shards:m.shards,units:[],cities:[],nid:1,over:null,players:FN.slice(0,1+OPT.rivals).map((n,i)=>mkPlayer(i,n)),opt:Object.assign({},OPT),routes:[],dip:{},order:FORDER.slice(),buffs:[]};
   const sts=m.starts.slice(0,1+OPT.rivals);for(let i=sts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sts[i],sts[j]]=[sts[j],sts[i]]}
@@ -545,11 +545,11 @@ const shardAt=(c,r)=>G.shards.find(s=>s.c===c&&s.r===r);
 const unitById=id=>G.units.find(u=>u.id===id);
 const cityById=id=>G.cities.find(x=>x.id===id);
 const has=(p,k)=>{const P=G.players[p];return!!P&&(P.cards.includes(k)||P.innate.includes(k))};
-function addUnit(p,type,c,r){const u={id:G.nid++,owner:p,type,c,r,hp:10,moves:UT[type].mv,path:[],fort:false,skip:false,acted:false};G.units.push(u);return u}
-function log(msg,p=0,cls,keys){if(p!==0&&p!=='all')return;
+function addUnit(p,type,c,r){const u    ={id:G.nid++,owner:p,type,c,r,hp:10,moves:UT[type].mv,path:[],fort:false,skip:false,acted:false};G.units.push(u);return u}
+function log(msg,p             =0,cls ,keys ){if(p!==0&&p!=='all')return;
   if(p==='all'){G.players.forEach((Q,h)=>{if(Q.ai)return;if(keys&&!keys.some(k=>Q.vis[k]))return;pushLog(Q,typeof msg==='function'?msg(h):msg,cls)});if(cls==='alert'&&!G.players[0].ai&&(!keys||keys.some(k=>G.players[0].vis[k])))sfx('alert');return}
   if(cls==='alert'&&!G.players[0].ai)sfx('alert');pushLog(G.players[0],typeof msg==='function'?msg(0):msg,cls)}
-function pushLog(Q,msg,cls){Q.log=Q.log||[];Q.log.push({t:G.turn,msg,cls});if(Q.log.length>40)Q.log.shift();if(Q===G.players[0])renderLog()}
+function pushLog(Q,msg,cls ){Q.log=Q.log||[];Q.log.push({t:G.turn,msg,cls});if(Q.log.length>40)Q.log.shift();if(Q===G.players[0])renderLog()}
 // Names as seen by viewer h: 'Your' for their own side, the crew's short name otherwise.
 const yr=(p,h)=>p===h?'Your':p===WILD?'Wild':SHN[FORDER[p]];
 const th=(p,h)=>p===h?'you':p===WILD?'the wild':THEN[FORDER[p]];
@@ -602,7 +602,7 @@ const itemName=it=>UT[it]?UT[it].n:BLD[it].n;
 const insightCost=P=>Math.round((16+P.picks*9)*(fk(P.id)==='compact'?0.75:1));
 function shardLum(p){const n=G.shards.filter(s=>s.holder===p).length;const shared=G.shards.filter(s=>s.holder>=0&&s.holder!==p&&rel(p,s.holder)==='pact').length;return n*(2+(has(p,'choir')?3:0)+(ab(p,'tithe')?2:0))+shared*2}
 function lumenRate(p){let l=shardLum(p);const e=evAt(G.turn);for(const ct of G.cities)if(ct.owner===p){l+=cityYield(ct).l;if(e==='flare'&&ct.rooted)l+=2}return e==='aurora'?Math.round(l*1.5):l}
-function buildOptions(ct,all){const p=ct.owner,o=[];for(const k in UT)if(!UT[k].wild&&(!UT[k].card||has(p,UT[k].card)))o.push(k);for(const k in BLD){const B=BLD[k];if(B.card&&!has(p,B.card))continue;if(B.need==='sea'&&!G.tiles.some(t=>t.city===ct.id&&t.t==='sea'))continue;if(B.kind==='ground'&&!ct.rooted&&k==='delve')continue;if(ct.b.includes(k))continue;if(!all&&B.pop&&ct.pop<B.pop)continue;o.push(k)}return o}
+function buildOptions(ct,all ){const p=ct.owner,o=[];for(const k in UT)if(!UT[k].wild&&(!UT[k].card||has(p,UT[k].card)))o.push(k);for(const k in BLD){const B=BLD[k];if(B.card&&!has(p,B.card))continue;if(B.need==='sea'&&!G.tiles.some(t=>t.city===ct.id&&t.t==='sea'))continue;if(B.kind==='ground'&&!ct.rooted&&k==='delve')continue;if(ct.b.includes(k))continue;if(!all&&B.pop&&ct.pop<B.pop)continue;o.push(k)}return o}
 function uproot(ct){breakRoutes(ct,'broke when it uprooted');ct.seed=depth(ct)>=2?1:0;ct.lastSite=[ct.c,ct.r];{const Q=G.players[ct.owner];if(Q)Q.uproots=(Q.uproots||0)+1}ct.salvage=(ct.salvage||0)+Math.round(ct.b.filter(b=>BLD[b].kind==='ground').reduce((a,b)=>a+BLD[b].cost,0)*0.4);if(ct.call&&ct.owner===0)log(`${ct.name} uprooted: its ${CALLS[ct.call].n.toLowerCase()} return to ordinary work.`);ct.call=null;const lost=ct.b.filter(b=>BLD[b].kind==='ground');ct.b=ct.b.filter(b=>BLD[b].kind!=='ground');ct.hp=Math.min(ct.hp,cityMaxHp(ct));if(ct.build&&BLD[ct.build]&&BLD[ct.build].kind==='ground'){ct.build=null;ct.prod=Math.floor(ct.prod/2)}ct.rooted=false;ct.moves=hmoves(ct.owner);ct.warned=false;updTerritory();return lost}
 const ROOTI=p=>has(p,'roots')?6:fk(p)==='delver'?11:12, FRESH=15;
 function rootHere(ct){ct.rooted=true;ct.rootedAt=G.turn-(ct.seed||0)*ROOTI(ct.owner);ct.seed=0;ct.path=[];ct.moves=0;ct.target=null;
@@ -751,10 +751,10 @@ function aiTurn(p){const P=G.players[p];
   const jobs={garr:new Set(),shard:new Set(G.units.filter(u=>u.owner===p&&u.job!=null).map(u=>u.job))};
   for(const u of G.units.slice()){if(u.owner!==p||!G.units.includes(u))continue;
     if(u.type==='wayfarer')aiFounder(u);else if(u.type==='caravan')aiCaravan(u);else aiMil(u,jobs);if(G.over)return}}
-function siteScore(p,c,r,turn,self){const t=T(c,r);if(TER[t.t].m>=99)return-1;if(t.owner!==-1&&t.owner!==p)return-1;
+function siteScore(p,c,r,turn,self ){const t=T(c,r);if(TER[t.t].m>=99)return-1;if(t.owner!==-1&&t.owner!==p)return-1;
   if(G.cities.some(x=>x!==self&&dist(x.c,x.r,c,r)<3))return-1;
   let s=0;for(const[nc,nr]of within(c,r,2)){const tt=T(nc,nr);if(tt.owner!==-1&&tt.owner!==p)continue;if(tt.owner===p&&self&&tt.city!==self.id&&tt.city!==-1)continue;const y=tileYield(tt,p,turn);s+=y.f*1.5+y.o+y.l*.8}return s}
-function bestSite(p,c0,r0,R,turn,self,claimed){let best=null,bs=-1e9;for(const[c,r]of within(c0,r0,R)){if(claimed&&claimed(c,r))continue;let s=siteScore(p,c,r,turn,self);if(s<0)continue;s-=dist(c0,r0,c,r)*0.7;if(s>bs){bs=s;best=[c,r]}}return best?{at:best,s:bs}:null}
+function bestSite(p,c0,r0,R,turn,self,claimed ){let best=null,bs=-1e9;for(const[c,r]of within(c0,r0,R)){if(claimed&&claimed(c,r))continue;let s=siteScore(p,c,r,turn,self);if(s<0)continue;s-=dist(c0,r0,c,r)*0.7;if(s>bs){bs=s;best=[c,r]}}return best?{at:best,s:bs}:null}
 function aiHearth(ct){const p=ct.owner;
   if(ct.rooted){const futZ=zoneAt(ct.c,ct.r,G.turn+3,1);const nowZ=zoneAt(ct.c,ct.r,G.turn,1);
     if(fk(p)==='delver'&&!dugIn(ct)&&ct.pop>=3&&buildOptions(ct).includes('delve')&&!harsh(nowZ)){if(ct.build!=='delve'){ct.build='delve'}}
@@ -914,7 +914,7 @@ const CHOICES={
        {l:'Study it',d:'+30 lumen now, but every rooted hearth gets -1 food for 6 turns.',f:c=>{G.players[0].lum+=30;for(const h of G.cities)if(h.owner===0&&h.rooted)addBuff(h,'f',-1,6)}}]},
 };
 function rollChoice(){if(G.players[0].ai||G.players[0].choice||G.turn<10||G.turn<(G.players[0].choiceNext||14)||Math.random()>0.3)return;
-  const ks=Object.keys(CHOICES).filter(k=>k!==G.players[0].lastChoice);for(let i=0;i<6;i++){const k=ks[Math.floor(Math.random()*ks.length)],C=CHOICES[k];const c={k};
+  const ks=Object.keys(CHOICES).filter(k=>k!==G.players[0].lastChoice);for(let i=0;i<6;i++){const k=ks[Math.floor(Math.random()*ks.length)],C=CHOICES[k];const c           ={k};
     if(C.need==='ct'){const h=pickHearth();if(!h)continue;c.ct=h.id}if(C.need==='q'){const q=pickRival();if(q==null)continue;c.q=q}
     G.players[0].choice=c;G.players[0].lastChoice=k;G.players[0].choiceNext=G.turn+12+Math.floor(Math.random()*8);return}}
 function choiceCtx(){const c=G.players[0].choice;return{k:c.k,ct:c.ct!=null?cityById(c.ct):null,q:c.q}}
@@ -971,7 +971,7 @@ function migrate(){const P0=G.players[0];if(G.log){P0.log=P0.log||G.log;delete G
 // The host's tab runs the world. Guests send their orders as small commands; the host applies them for that guest's slot and
 // publishes the whole state. Guests also run each order locally right away, so moves feel instant, and replay any order the
 // host has not confirmed yet on top of every new state.
-const MP={on:false,live:false,role:null,gid:null,pid:null,name:'',db:null,dbState:'wait',slot:0,seats:null,names:{},hostName:'',timer:0,
+const MP    ={on:false,live:false,role:null,gid:null,pid:null,name:'',db:null,dbState:'wait',slot:0,seats:null,names:{},hostName:'',timer:0,
   ready:[false,false,false],deadline:0,ack:{},seq:0,pending:[],games:{},joins:{},rev:0,t0:0,err:'',unGames:null,unSeats:null,unState:null,pushT:null,endShown:false};
 try{MP.pid=localStorage.getItem('dm-pid');if(!MP.pid){MP.pid='p'+Math.random().toString(36).slice(2,12);localStorage.setItem('dm-pid',MP.pid)}MP.name=localStorage.getItem('dm-name')||''}catch(e){MP.pid=MP.pid||'p'+Math.random().toString(36).slice(2,12)}
 const rid=()=>Math.random().toString(36).slice(2,10);
@@ -991,11 +991,11 @@ async function mpInit(){if(window.claude&&window.claude.use){let db=null;try{db=
 // Outside claude.ai there is no shared storage, so the host's browser keeps a tiny document store and lends it to friends over
 // a direct WebRTC link (PeerJS; its free public broker only introduces the browsers). The online code above talks to it exactly
 // as it would to claude.ai's storage.
-const P2P={peer:null,code:null,mode:null,conn:null,status:'',tries:0};
+const P2P    ={peer:null,code:null,mode:null,conn:null,status:'',tries:0};
 const peerOpts=()=>Object.assign({debug:0},window.DM_PEER_OPTS||{});
 function storeMatch(data,filters){for(const[f,op,v]of filters){const x=data[f];if(op==='=='&&x!==v)return false;if(op==='in'&&!v.includes(x))return false}return true}
 function mkLocalStore(){let docs={};try{docs=JSON.parse(localStorage.getItem('dm-p2p-store')||'{}')}catch(e){}
-  const subs=new Set();let saveT=null;
+  const subs=new Set     ();let saveT=null;
   const persist=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{const now=Date.now();for(const k in docs){const v=docs[k];if(v&&v.t&&now-v.t>14*864e5)delete docs[k]}localStorage.setItem('dm-p2p-store',JSON.stringify(docs))}catch(e){}},800)};
   const coll=(path,filters)=>Object.keys(docs).filter(k=>{const p=k.split('/');return p.length===2&&p[0]===path&&docs[k]&&storeMatch(docs[k],filters)}).map(k=>({id:k.split('/')[1],data:docs[k]}));
   const view=s=>s.kind==='doc'?(docs[s.path]===undefined?null:docs[s.path]):coll(s.path,s.filters);
@@ -1053,7 +1053,7 @@ function p2pJoin(code){code=String(code||'').replace(/[^a-z0-9]/gi,'').toLowerCa
   go()}
 function mpUseDb(db){MP.db=db;MP.dbState='ok';if(MP.unGames)MP.unGames();
   MP.unGames=db.collection('dmgames').where('status','in',['lobby','play']).onSnapshot(snap=>{const g={};snap.docs.forEach(d=>{const x=d.data();if(x&&x.gid)g[x.gid]=x});MP.games=g;mpGamesChanged();
-    if(P2P.mode==='guest'&&!MP.role&&!MP.live&&P2P.autoJoin){const open=Object.values(g).filter(L=>L.status==='lobby'&&L.host!==MP.pid);const back=Object.values(g).find(L=>L.status==='play'&&L.seats&&L.seats.includes(MP.pid));
+    if(P2P.mode==='guest'&&!MP.role&&!MP.live&&P2P.autoJoin){const open=(Object.values(g)         ).filter(L=>L.status==='lobby'&&L.host!==MP.pid);const back=(Object.values(g)         ).find(L=>L.status==='play'&&L.seats&&L.seats.includes(MP.pid));
       if(back){P2P.autoJoin=false;MP.pending=[];MP.seq=0;MP.t0=Date.now();mpEnterGuest(back)}else if(open.length===1){P2P.autoJoin=false;mpJoin(open[0].gid)}}},mpErr);
   renderOnline()}
 function mpReattach(){const L=MP.games&&MP.games[MP.gid];if(MP.unState)MP.unState();MP.unState=MP.db.doc('dmstate/'+MP.gid).onSnapshot(snap=>{if(snap.exists)mpOnState(snap.data())},mpErr);MP.err='';mpWrite('dmseats/'+MP.pid,seatDoc);renderOnline()}
@@ -1067,7 +1067,7 @@ function mpGamesChanged(){if(MP.role==='client'&&!MP.live){const L=MP.games[MP.g
 function lobbyDoc(status){const live=MP.live&&G&&MP.seats;const mem=live?MP.seats.map((pid,s)=>pid&&{pid,name:s?(MP.names[pid]||'A friend'):(MP.name||'Host'),fac:FKEYS[G.order[s]]}).filter(Boolean):mpMembers();
   const open=live?MP.seats.map((pid,s)=>s&&pid&&G.players[s]&&G.players[s].away&&alive(s)?{s,fac:FKEYS[G.order[s]],name:MP.names[pid]||'A friend'}:null).filter(Boolean):[];return{gid:MP.gid,host:MP.pid,hostName:MP.name||'Host',status,t:Date.now(),timer:+OPT.timer||0,size:OPT.size,
   members:mem.map(m=>({pid:m.pid,name:m.name,fac:m.fac})),seats:MP.seats||null,names:MP.names||{},open}}
-function mpMembers(){const js=Object.values(MP.joins).filter(j=>j.gid===MP.gid).sort((a,b)=>a.t0-b.t0).slice(0,NFAC-1);
+function mpMembers(){const js=(Object.values(MP.joins)         ).filter(j=>j.gid===MP.gid).sort((a,b)=>a.t0-b.t0).slice(0,NFAC-1);
   return[{pid:MP.pid,name:MP.name||'Host',fac:OPT.fac,lead:OPT.lead}].concat(js.map(j=>({pid:j.pid,name:String(j.name||'A friend').slice(0,24),fac:j.fac||'random',lead:j.lead})))}
 function mpHost(){if(!MP.db)return;MP.role='host';MP.gid='g'+rid();MP.joins={};MP.seats=null;MP.names={};MP.err='';
   mpWrite('dmgames/'+MP.gid,()=>lobbyDoc('lobby'));mpWatchSeats();renderOnline()}
@@ -1113,7 +1113,7 @@ function mpCover(s){const Q=G&&G.players[s];if(MP.role!=='host'||!MP.live||!Q||!
   log(`The AI now plays the ${FN[s]} until ${MP.names[MP.seats[s]]||'your friend'} rejoins.`);mpWrite('dmgames/'+MP.gid,()=>lobbyDoc('play'));refresh();mpDirty();mpBar();renderOnline();mpCheckTurn()}
 function mpClaim(gid,s){const L=MP.games[gid];if(!L||!MP.db)return;MP.role='client';MP.gid=gid;MP.claim=s;MP.hostName=L.hostName||'Host';MP.t0=Date.now();MP.seq=0;MP.pending=[];MP.err='';
   mpWrite('dmseats/'+MP.pid,seatDoc);renderOnline()}
-function seatDoc(){const d={gid:MP.gid,pid:MP.pid,name:(MP.name||'A friend').slice(0,24),fac:OPT.fac,lead:String(OPT.lead),t0:MP.t0,t:Date.now(),cmds:MP.pending.slice(-60)};if(MP.claim!=null&&!MP.live)d.claim=MP.claim;return d}
+function seatDoc(){const d={gid:MP.gid,pid:MP.pid,name:(MP.name||'A friend').slice(0,24),fac:OPT.fac,lead:String(OPT.lead),t0:MP.t0,t:Date.now(),cmds:MP.pending.slice(-60)}       ;if(MP.claim!=null&&!MP.live)d.claim=MP.claim;return d}
 function mpJoin(gid){const L=MP.games[gid];if(!L||!MP.db)return;MP.role='client';MP.gid=gid;MP.hostName=L.hostName||'Host';MP.t0=Date.now();MP.seq=0;MP.pending=[];MP.err='';
   mpWrite('dmseats/'+MP.pid,seatDoc);renderOnline()}
 function mpEnterGuest(L){MP.role='client';MP.gid=L.gid;MP.on=true;MP.live=true;MP.seats=L.seats;MP.names=L.names||{};MP.slot=L.seats.indexOf(MP.pid);MP.timer=L.timer||0;MP.hostName=L.hostName||'Host';MP.rev=-1;MP.endShown=false;MP.first=true;
@@ -1174,7 +1174,7 @@ function shareHTML(){const link=shareLink();const st=P2P.status==='ready'?'':P2P
 function otherHost(){const u=/^https?:$/.test(location.protocol)?location.pathname:'';return`<div class="sub" style="margin-top:6px"><a href="${esc(u||'#')}" data-x="mpown">Host my own game instead</a></div>`}
 function renderOnline(){const el=document.getElementById('onlineBody');if(el)el.innerHTML=onlineBody()}
 // v27: offline note (the GitHub Pages site keeps working offline for solo play; online play needs the internet)
-{const ob=onlineBody;onlineBody=function(){const off=navigator.onLine===false&&!MP.live?'<div class="note" style="margin-bottom:8px">You are offline. Solo worlds still work; playing with friends needs an internet connection.</div>':'';return off+ob()};
+{const ob=onlineBody;window.onlineBody=function(){const off=navigator.onLine===false&&!MP.live?'<div class="note" style="margin-bottom:8px">You are offline. Solo worlds still work; playing with friends needs an internet connection.</div>':'';return off+ob()};
   for(const ev of['online','offline'])addEventListener(ev,()=>{try{if(document.getElementById('onlineBody'))renderOnline()}catch(e){}})}
 function onlineBody(){const FK=FKEYS;const facName=k=>{const i=FK.indexOf(k);return i<0?'Random crew':BASE.FN[i]};const sw=k=>{const i=FK.indexOf(k);return`<span class="swatch" style="background:${i<0?'#cfc6e6':BASE.PCOL[i]}"></span>`};
   const err=MP.err?`<div class="note" style="color:var(--bad)">${esc(MP.err)}</div>`:'';
@@ -1192,7 +1192,7 @@ function onlineBody(){const FK=FKEYS;const facName=k=>{const i=FK.indexOf(k);ret
   if(MP.role==='client'){const L=MP.games[MP.gid];const mem=L?L.members||[]:[];
     return`<div class="sub">Joined ${esc(MP.hostName)}'s lobby. Pick your crew and leader above; the host starts the game.</div><div class="mplist">${mem.map((m,i)=>`<div class="mprow">${sw(m.fac)}<b>${esc(m.pid===MP.pid?'You':m.name)}</b><span class="sub">${i?'':'host · '}${facName(m.fac)}</span></div>`).join('')}</div>
       <div class="row" style="margin-top:8px"><button class="btn" data-x="mpleave">Leave lobby</button></div>${err}`}
-  const now=Date.now();const gs=Object.values(MP.games).filter(L=>now-(L.t||0)<4*864e5).sort((a,b)=>b.t-a.t);
+  const now=Date.now();const gs=(Object.values(MP.games)         ).filter(L=>now-(L.t||0)<4*864e5).sort((a,b)=>b.t-a.t);
   const mine=gs.filter(L=>L.status==='play'&&L.host===MP.pid),back=gs.filter(L=>L.status==='play'&&L.host!==MP.pid&&L.seats&&L.seats.includes(MP.pid)),open=gs.filter(L=>L.status==='lobby'&&L.host!==MP.pid&&now-(L.t||0)<6*36e5&&(L.members||[]).length<NFAC);
   const claim=gs.filter(L=>L.status==='play'&&L.host!==MP.pid&&!(L.seats||[]).includes(MP.pid)&&(L.open||[]).length);
   const seatRows=claim.map(L=>L.open.map(o=>`<div class="mprow">${sw(o.fac)}<b>${facName(o.fac)}</b><span class="sub">in ${esc(L.hostName||'Host')}'s world · was ${esc(o.name)}'s crew, the AI is playing it</span><button class="btn" style="margin-left:auto;padding:4px 12px" data-x="mpclaim" data-g="${esc(L.gid)}" data-s="${+o.s}">Take this seat</button></div>`).join('')).join('');
@@ -1236,8 +1236,8 @@ function nextThing(quiet){const w=waiting(),ic=idleCities();const cur=ui.sel?w.f
   if(w.length){selectUnit(w[(cur+1)%w.length].id,true);return}if(ic.length){selectCity(ic[0].id,true);return}if(!quiet){ui.sel=null;ui.city=null;refresh()}}
 
 // ================= Selection & orders =================
-function selectUnit(id,focus){if(id!==ui.sel)sfx('select');ui.sel=id;ui.city=null;ui.tile=null;const u=unitById(id);ui.reach=u?reachable(u):null;if(focus&&u)focusOn(u.c,u.r);refresh()}
-function selectCity(id,focus){ui.city=id;ui.sel=null;ui.tile=null;const c=cityById(id);ui.reach=c&&c.owner===0?hearthReach(c):null;if(focus&&c)focusOn(c.c,c.r);refresh()}
+function selectUnit(id,focus ){if(id!==ui.sel)sfx('select');ui.sel=id;ui.city=null;ui.tile=null;const u=unitById(id);ui.reach=u?reachable(u):null;if(focus&&u)focusOn(u.c,u.r);refresh()}
+function selectCity(id,focus ){ui.city=id;ui.sel=null;ui.tile=null;const c=cityById(id);ui.reach=c&&c.owner===0?hearthReach(c):null;if(focus&&c)focusOn(c.c,c.r);refresh()}
 function clickTile(c,r){if(!G||G.over)return;const P=G.players[0],k=idx(c,r);const u=ui.sel&&unitById(ui.sel);const tu=unitAt(c,r),tc=cityAt(c,r);const vis=P.vis[k];
   const hc=ui.city&&cityById(ui.city);
   if(hc&&hc.owner===0&&!hc.rooted&&tc!==hc&&!(tu&&tu.owner===0&&!tc)){
@@ -1277,7 +1277,7 @@ function order(a){
 function setBuild(id,it){const c=cityById(id);if(c&&c.owner===0){c.build=it;refresh();save()}}
 
 // ================= Rendering =================
-const cv=document.getElementById('map'),ctx=cv.getContext('2d');let dpr=1,vw=0,vh=0,dirty=true,terrainDirty=true;
+const cv=document.getElementById('map')                     ,ctx=cv.getContext('2d');let dpr=1,vw=0,vh=0,dirty=true,terrainDirty=true;
 let WORLD_W=PAD*2+HS*SQ3*(W+0.5),WORLD_H=PAD*2+HS*1.5*(H-1)+HS*2;
 const terr=document.createElement('canvas');const TS=2;
 function resize(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;vw=r.width;vh=r.height;cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);if(G)clampCam();kick()}
@@ -1435,7 +1435,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let lastAmb
 function loop(t){if(G){if(dirty||ui.fx.length||(!reduced&&t-lastAmb>60)){draw();dirty=false;lastAmb=t}}requestAnimationFrame(loop)}
 
 // ================= Sound =================
-const AU={ctx:null,on:true,m:null,mus:null,timer:null,step:0};try{AU.on=localStorage.getItem('dm-sound')!=='off'}catch(e){}
+const AU    ={ctx:null,on:true,m:null,mus:null,timer:null,step:0};try{AU.on=localStorage.getItem('dm-sound')!=='off'}catch(e){}
 function auInit(){if(window.DMAudio)DMAudio.init();if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{AU.ctx=new C()}catch(e){return}
   const c=AU.ctx;AU.m=c.createGain();AU.m.gain.value=AU.on?0.55:0;AU.m.connect(c.destination);
   const dl=c.createDelay(1);dl.delayTime.value=.42;const fb=c.createGain();fb.gain.value=.32;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;dl.connect(fb);fb.connect(lp);lp.connect(dl);dl.connect(AU.m);
@@ -1470,12 +1470,12 @@ function forecast(c,r){const z=zoneAt(c,r,G.turn);for(let k=1;k<=12;k++){const z
 function shardWhen(s){for(let k=1;k<=60;k++)if(singing(s,G.turn+k))return`It sings again in ${k} turn${k>1?'s':''}.`;return''}
 function climateHTML(c,r){const z=zoneAt(c,r,G.turn);return`<div class="climate ${ZONES[z].cls}"><b>${ZONES[z].n}</b>${inLane(c,r)?' · Evergreen Lane':''}<br>${ZONES[z].d}${inLane(c,r)?' Frost and scorch can never reach this land.':''}<br><span class="sub">${forecast(c,r)}</span></div>`}
 function dipHTML(q){if(!alive(q))return'';const d=dipRec(q);const Q=G.players[q];
-  if(!Q.ai){const st=d.s==='war'?'At war':d.s==='truce'?`Truce until turn ${d.until}`:'Shard pact';const of=d.offer,b=(a,l,dis)=>`<button class="btn" style="padding:4px 10px;font-size:12px" data-dip="${a}:${q}" ${dis?'disabled':''}>${l}</button>`;
+  if(!Q.ai){const st=d.s==='war'?'At war':d.s==='truce'?`Truce until turn ${d.until}`:'Shard pact';const of=d.offer,b=(a,l,dis )=>`<button class="btn" style="padding:4px 10px;font-size:12px" data-dip="${a}:${q}" ${dis?'disabled':''}>${l}</button>`;
     const want=d.s==='war'?'truce':d.s==='truce'?'pact':null,nm=want==='truce'?'truce':'shard pact';
     const offer=want?(of&&of.act===want&&of.by===q?b(want,`Accept their ${nm}`):of&&of.act===want&&of.by===0?b(want,`${nm[0].toUpperCase()+nm.slice(1)} offered`,true):b(want,`Offer a ${nm}`)):'';
     return`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px"><span class="tag ${d.s==='war'?'warn':''}">${st}</span>${offer}${d.s!=='war'?b('break',d.s==='pact'?'Break pact':'Break truce'):''}</div>`}const L=FACTION[q].leaders[Q.leader||0],A=AGENDAS[L.ag],op=opinion(q);
   const lead=`<div class="lrow" style="margin-top:4px;padding:6px 8px;border-radius:10px;background:var(--card2)">${portraitSVG(fk(q),Q.leader||0,'lp')}<div><b>${L.n}</b> <span class="sub">${L.t}</span><div style="font-size:12.5px"><b>${L.an}:</b> ${L.ad}</div><div style="margin-top:3px"><span class="tag">${A.n}</span></div><div class="sub">${A.d}</div><div style="font-size:12.5px;margin-top:2px">Opinion of you: <b style="color:${op.v>0?'var(--good)':op.v<0?'var(--bad)':'var(--muted)'}">${opWord(op.v)}</b>${op.why?` <span class="sub">· ${op.why}</span>`:''}</div></div></div>`;const st=d.s==='war'?'At war':d.s==='truce'?`Truce until turn ${d.until}`:'Shard pact';
-  const b=(a,l,dis)=>`<button class="btn" style="padding:4px 10px;font-size:12px" data-dip="${a}:${q}" ${dis?'disabled':''}>${l}</button>`;const traded=d.traded===G.turn;
+  const b=(a,l,dis )=>`<button class="btn" style="padding:4px 10px;font-size:12px" data-dip="${a}:${q}" ${dis?'disabled':''}>${l}</button>`;const traded=d.traded===G.turn;
   return lead+`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px"><span class="tag ${d.s==='war'?'warn':''}">${st}</span>${d.s==='war'?b('truce','Ask for truce'):`${d.s==='truce'?b('pact','Propose shard pact'):''}${b('sell','20 lumen → 15 ore',traded)}${b('buy','20 ore → 15 lumen',traded)}${b('break',d.s==='pact'?'Break pact':'Break truce')}`}</div>`}
 function refresh(){if(!G||QUIET)return;const P=G.players[0];const L=lightPos(G.turn),dir=lightPos(G.turn+1)>L?'east':'west';
   $('sTurn').textContent=`${G.turn} / ${TURN_LIMIT}`;let flip=0;for(let k=1;k<200;k++){if((lightPos(G.turn+k+1)>lightPos(G.turn+k))!==(dir==='east')){flip=k;break}}$('sDrift').textContent=`Dusk swaying ${dir} ${dir==='east'?'→':'←'} · turns in ${flip}`;$('sDrift').title=G.turn<=SPREAD?`Frost and scorch are still creeping inward. They reach their limit at turn ${SPREAD+1}.`:'Frost and scorch have reached their limit.';
@@ -1627,7 +1627,7 @@ function indexPut(id,rec){const idx=saveIndex().filter(e=>e.id!==id);idx.unshift
   // Keep the three newest online autosaves.
   let n=0;const keep=idx.filter(e=>e.kind!=='online'||++n<=3);for(const e of idx)if(!keep.includes(e))try{localStorage.removeItem('dm-save:'+e.id)}catch(err){}
   setSaveIndex(keep)}
-async function storeSave(rec,id){id=id||'s'+Date.now().toString(36)+rid().slice(0,3);const data=await gz(JSON.stringify(rec));localStorage.setItem('dm-save:'+id,data);indexPut(id,rec);return id}
+async function storeSave(rec,id ){id=id||'s'+Date.now().toString(36)+rid().slice(0,3);const data=await gz(JSON.stringify(rec));localStorage.setItem('dm-save:'+id,data);indexPut(id,rec);return id}
 async function readSave(id){if(id==='auto'){const s=localStorage.getItem('dusk-meridian-v4');if(!s)return null;const g=JSON.parse(s);return{fmt:SAVE_FMT,v:1,name:'Autosave',kind:'auto',turn:g.turn,crew:(g.order||[0])[0],when:Date.now(),mp:null,g:s}}
   const s=localStorage.getItem('dm-save:'+id);return s?JSON.parse(await ungz(s)):null}
 // The host keeps one autosave per online world, written at the start of every turn and when the tab closes.
@@ -1671,11 +1671,11 @@ function openSaves(from){SV.from=!!from;const idx=saveIndex();let rows=idx.slice
     <div class="mplist">${rows.length?rows.map(row).join(''):'<div class="mprow sub">No saved worlds yet.</div>'}</div>
     <div class="sub">Saves stay in this browser. Download one to keep it safe or move it to another device; online saves let you host the same world again, and your friends take back their crews when they rejoin.</div>
     <div class="row"><button class="btn" data-x="svfile">Load from file…</button><input type="file" id="svFile" accept=".json,application/json" hidden><button class="btn" data-x="svback">${SV.from?'Back':'Close'}</button></div>`,'saves');
-  SV.msg='';const f=document.getElementById('svFile');if(f)f.onchange=()=>{if(f.files&&f.files[0])importSave(f.files[0])}}
+  SV.msg='';const f=document.getElementById('svFile')                    ;if(f)f.onchange=()=>{if(f.files&&f.files[0])importSave(f.files[0])}}
 async function saveAct(x,id,b){try{
   if(x==='svback'){SV.del=null;if(SV.from)openIntro();else closeModal();return}
   if(x==='svfile'){const f=document.getElementById('svFile');if(f)f.click();return}
-  if(x==='svsave'){if(!canSave())return;const n=(document.getElementById('svName')||{}).value||defaultSaveName();await storeSave(saveRecord(n.trim()||defaultSaveName(),'manual'));SV.msg=`Saved "${n.trim()||defaultSaveName()}".`;sfx('chime');openSaves(SV.from);return}
+  if(x==='svsave'){if(!canSave())return;const n=(document.getElementById('svName')                    ||{}       ).value||defaultSaveName();await storeSave(saveRecord(n.trim()||defaultSaveName(),'manual'));SV.msg=`Saved "${n.trim()||defaultSaveName()}".`;sfx('chime');openSaves(SV.from);return}
   if(x==='svdel'){if(SV.del!==id){SV.del=id;openSaves(SV.from);return}SV.del=null;if(id==='auto')localStorage.removeItem('dusk-meridian-v4');else{localStorage.removeItem('dm-save:'+id);setSaveIndex(saveIndex().filter(e=>e.id!==id))}openSaves(SV.from);return}
   const rec=await readSave(id);if(!rec){SV.msg='That save is missing.';openSaves(SV.from);return}
   if(x==='svdl')return downloadSave(rec);
@@ -1713,7 +1713,7 @@ function showTip(e,h){const tip=$('tip');if(!h||!G||!G.players[0].exp[idx(h[0],h
   if(u)html+=`<br>${SH[u.owner]} ${UT[u.type].n} · ${u.hp}/10${UT[u.type].wild?(u.angry?" · angry":" · calm"):""}`;
   if(su&&su.owner===0&&!UT[su.type].civ&&vis&&isEnemyAt(0,h[0],h[1])){const o=odds(su,h[0],h[1]);html+=`<br><b style="color:${o>=1.2?'var(--good)':o>=0.85?'var(--warn)':'var(--bad)'}">Attack odds: ${o>=1.6?'strong':o>=1.2?'favorable':o>=0.85?'even':'poor'}</b>`}
   const r=$('stage').getBoundingClientRect();tip.innerHTML=html;tip.style.display='block';let lx=e.clientX-r.left+16,ly=e.clientY-r.top+16;if(lx>r.width-240)lx-=260;if(ly>r.height-100)ly-=110;tip.style.left=lx+'px';tip.style.top=ly+'px'}
-document.addEventListener('click',e=>{const so=e.target.closest('[data-opt]');if(so){const k=so.dataset.opt;OPT[k]=k==='rivals'?+so.dataset.v:so.dataset.v;try{localStorage.setItem('dm-opt',JSON.stringify(OPT))}catch(err){}so.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===so));if(k==='fac'){OPT.lead='random';try{localStorage.setItem('dm-opt',JSON.stringify(OPT))}catch(err){}const lp=document.getElementById('leadpick');if(lp)lp.innerHTML=leadPickHTML()}sfx('select');
+document.addEventListener('click',(e    )=>{const so=e.target.closest('[data-opt]');if(so){const k=so.dataset.opt;OPT[k]=k==='rivals'?+so.dataset.v:so.dataset.v;try{localStorage.setItem('dm-opt',JSON.stringify(OPT))}catch(err){}so.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===so));if(k==='fac'){OPT.lead='random';try{localStorage.setItem('dm-opt',JSON.stringify(OPT))}catch(err){}const lp=document.getElementById('leadpick');if(lp)lp.innerHTML=leadPickHTML()}sfx('select');
   if(!MP.live&&MP.role==='host'){mpWrite('dmgames/'+MP.gid,()=>lobbyDoc('lobby'));renderOnline()}if(!MP.live&&MP.role==='client')mpWrite('dmseats/'+MP.pid,seatDoc);return}
   const b=e.target.closest('[data-o],[data-b],[data-k],[data-x],[data-c],[data-u],[data-call],[data-dip],[data-ch]');if(b&&b.dataset.x==null&&modalKind==='intro'&&b.closest('#sheet'))return;if(!b||b.disabled)return;auInit();
   if(b.dataset.ch!=null){act({a:'choice',i:+b.dataset.ch});return}
@@ -1722,14 +1722,14 @@ document.addEventListener('click',e=>{const so=e.target.closest('[data-opt]');if
   if(b.dataset.o)act({a:'order',o:b.dataset.o});else if(b.dataset.b)act({a:'build',id:ui.city,it:b.dataset.b});else if(b.dataset.k)act({a:'pick',k:b.dataset.k})
   else if(b.dataset.c)selectCity(+b.dataset.c,true);else if(b.dataset.u)selectUnit(+b.dataset.u,true);
   else{const x=b.dataset.x;if(x==='close'){ui.tile=null;refresh()}if(x==='closem')closeModal();if(x==='intro'||x==='new')openIntro();if(x==='start'){mpLeave();closeModal();start(null)}if(x==='load'){mpLeave();closeModal();start('load')}
-    if(x==='mpcode'){const v=(document.getElementById('mpCode')||{}).value;P2P.autoJoin=true;p2pJoin(v)}
+    if(x==='mpcode'){const v=(document.getElementById('mpCode')                    ||{}       ).value;P2P.autoJoin=true;p2pJoin(v)}
     if(x==='mpown'){e.preventDefault();if(P2P.mode==='guest'){location.href=location.pathname}}
     if(x==='mpclaim')mpClaim(b.dataset.g,+b.dataset.s);if(x==='mpcover')mpCover(+b.dataset.s);if(x==='saves')openSaves(modalKind==='intro');if(/^sv/.test(x||''))saveAct(x,b.dataset.id,b);
     if(x==='mphost')mpHost();if(x==='mpstart')mpStart();if(x==='mpjoin')mpJoin(b.dataset.g);if(x==='mpresume'&&MP.games[b.dataset.g])mpResume(MP.games[b.dataset.g]);
     if(x==='mprejoin'&&MP.games[b.dataset.g]){MP.pending=[];MP.seq=0;MP.t0=Date.now();mpEnterGuest(MP.games[b.dataset.g])}
     if(x==='mpleave'){const was=MP.live;mpLeave();if(was){closeModal();start(null);openIntro()}else renderOnline()}}});
-document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c&&navigator.clipboard){navigator.clipboard.writeText(c.dataset.copy).then(()=>{c.textContent='Copied!';setTimeout(()=>{c.textContent=c.dataset.copy},1200)},()=>{})}});
-document.addEventListener('input',e=>{if(e.target.id==='mpName'){MP.name=e.target.value.trim().slice(0,24);try{localStorage.setItem('dm-name',MP.name)}catch(err){}
+document.addEventListener('click',(e    )=>{const c=e.target.closest('[data-copy]');if(c&&navigator.clipboard){navigator.clipboard.writeText(c.dataset.copy).then(()=>{c.textContent='Copied!';setTimeout(()=>{c.textContent=c.dataset.copy},1200)},()=>{})}});
+document.addEventListener('input',(e    )=>{if(e.target.id==='mpName'){MP.name=e.target.value.trim().slice(0,24);try{localStorage.setItem('dm-name',MP.name)}catch(err){}
   if(MP.role==='host'&&!MP.live){clearTimeout(MP.nameT);MP.nameT=setTimeout(()=>{mpWrite('dmgames/'+MP.gid,()=>lobbyDoc('lobby'));renderOnline()},600)}
   if(MP.role==='client'&&!MP.live){clearTimeout(MP.nameT);MP.nameT=setTimeout(()=>mpWrite('dmseats/'+MP.pid,seatDoc),600)}}});
 $('bSnd').onclick=e=>{auInit();if(window.DMAudio)DMAudio.panel(e.currentTarget);else setSound(!AU.on)};setSound(AU.on);
@@ -1738,7 +1738,7 @@ $('zIn').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(ui.cam.z*1.2,r.l
 $('zOut').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(ui.cam.z/1.2,r.left+r.width/2,r.top+r.height/2)};
 $('zHome').onclick=()=>{const u=ui.sel&&unitById(ui.sel),c=ui.city&&cityById(ui.city),cap=G.cities.find(x=>x.owner===0&&x.cap);const f=u||c||cap||G.units.find(x=>x.owner===0);if(f){const p=center(f.c,f.r);ui.cam.x=p.x-vw/2/ui.cam.z;ui.cam.y=p.y-vh/2/ui.cam.z;clampCam();kick()}};
 const modalLocked=()=>(modalKind==='intro'||modalKind==='saves'&&SV.from)&&!(G&&G.turn>1)&&!MP.live||modalKind==='end'||modalKind==='choice';
-$('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&G&&!modalLocked())closeModal()});
+$('modal').addEventListener('click',(e    )=>{if(e.target.id==='modal'&&G&&!modalLocked())closeModal()});
 document.addEventListener('keydown',e=>{if(!G)return;const k=e.key.toLowerCase();
   if(k==='escape'){if(!$('modal').hidden){if(!modalLocked())closeModal()}else{ui.sel=null;ui.city=null;ui.tile=null;ui.reach=null;refresh()}return}
   if(!$('modal').hidden)return;
@@ -1756,7 +1756,7 @@ resize();newGame((Math.random()*1e9)>>>0);updTerritory();frame();
 selectUnit(G.units.find(u=>u.owner===0&&u.type==='wayfarer').id);renderLog();log('Your Wayfarers have landed. Raise your first hearth near the golden dusk band.');
 openIntro();requestAnimationFrame(loop);mpInit();
 window.__dm={get G(){return G},P2P,p2pJoin,mpDirty,ui,MP,renderOnline,openIntro,OPT:()=>OPT,act,pressEnd,swapSlots,asSlot,packG,unpackG,mpCheckTurn,endTurn,aiTurn,endPhase,newGame,updVis,updTerritory,checkEnd,lightPos,refresh,focusOn,selectUnit,selectCity,diplo,rel,isEnemyAt,cells:()=>({CELLS,SX,SY,W,H}),fromPixel,dist,zoneAt,cityYield,openChoice,rollChoice,applyOrder};
-</script>
+/* END main */</script>
 <script src="dm-rules.js"></script>
 <script src="art-extras.js"></script>
 <script src="dm-starfall.js"></script>

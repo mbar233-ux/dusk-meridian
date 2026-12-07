@@ -1,3 +1,4 @@
+// Built from src/dm-starfall.ts by tools/ts/build.py. Edit the .ts, not this file.
 // Dusk Meridian: the "Proper" world mode and the Starfall.
 // Loaded by <script src="dm-starfall.js"> after dm-rules.js and art-extras.js, in both dusk-meridian.html and
 // dusk-meridian-online.html. Like dm-rules.js it wraps the main script's global functions.
@@ -83,11 +84,11 @@ function strike(){
 
 // The strike happens at the very start of turn 10, right after the turn counter moves on (host only).
 const _tickEvent=tickEvent;
-tickEvent=function(){_tickEvent();try{if(proper()&&G.turn===STRIKE_TURN&&!sky())strike()}catch(e){console.warn(e)}};
+window.tickEvent=function(){_tickEvent();try{if(proper()&&G.turn===STRIKE_TURN&&!sky())strike()}catch(e){console.warn(e)}};
 
 // ---------- yields ----------
 const _cityYield=cityYield;
-cityYield=function(ct){const y=_cityYield(ct);const Q=G&&G.players[ct.owner];if(!ct.rooted||!Q||!Q.sky)return y;const s=Q.sky;let f=0,o=s.perO+(dugIn(ct)?s.dugO:0),l=s.perL+(dugIn(ct)?(s.dugL||0):0);
+window.cityYield=function(ct){const y=_cityYield(ct);const Q=G&&G.players[ct.owner];if(!ct.rooted||!Q||!Q.sky)return y;const s=Q.sky;let f=0,o=s.perO+(dugIn(ct)?s.dugO:0),l=s.perL+(dugIn(ct)?(s.dugL||0):0);
   if(ct.cap){o+=s.capO;l+=s.capL}
   if(veilOn()){l-=1;if(!dugIn(ct))f-=s.dust}
   y.f+=f;y.o=Math.max(0,y.o+o);y.l=Math.max(0,y.l+l);y.net+=f;return y};
@@ -97,7 +98,7 @@ const TEX={},PAT={};const TEX_WORLD=170;
 ['crater','ash'].forEach(k=>{const im=new Image();im.onload=()=>{TEX[k]=im;delete PAT[k];try{terrainDirty=true;kick()}catch(e){}};im.src=`${DIR}terrain/${k}.webp`});
 function pat(g,k){if(PAT[k]&&PAT[k].g===g)return PAT[k].p;const p=g.createPattern(TEX[k],'repeat');if(p&&p.setTransform)p.setTransform(new DOMMatrix().scale(TEX_WORLD/TEX[k].width));PAT[k]={g,p};return p}
 const _paintTile=paintTile;
-paintTile=function(g,t){if(t.t!=='crater'&&t.t!=='ash')return _paintTile(g,t);
+window.paintTile=function(g,t){if(t.t!=='crater'&&t.t!=='ash')return _paintTile(g,t);
   const K=idx(t.c,t.r),B=TER[t.t],{x,y}=center(t.c,t.r),R=n=>hash(t.c,t.r,n);
   g.save();cellPath(g,K);g.fillStyle=B.col;g.fill();g.strokeStyle=B.col;g.lineWidth=1.4;g.stroke();g.clip();
   if(TEX[t.t]){g.globalAlpha=.92;g.fillStyle=pat(g,t.t);g.fillRect(x-HS*1.5,y-HS*1.5,HS*3,HS*3);
@@ -111,7 +112,7 @@ paintTile=function(g,t){if(t.t!=='crater'&&t.t!=='ash')return _paintTile(g,t);
 // ---------- drawing: the fall, the glowing core, the dust veil ----------
 let anim=null,sig='';
 const _draw=draw;
-draw=function(){const s=sky();const k=s?`${G.seed}:${s.at}:${s.c},${s.r}`:'';if(k!==sig){sig=k;terrainDirty=true}
+window.draw=function(){const s=sky();const k=s?`${G.seed}:${s.at}:${s.c},${s.r}`:'';if(k!==sig){sig=k;terrainDirty=true}
   _draw();if(!s)return;try{drawSky(s)}catch(e){}};
 function drawSky(s){const z=ui.cam.z,P=G.players[0],now=performance.now();const p=center(s.c,s.r);
   ctx.setTransform(dpr*z,0,0,dpr*z,-ui.cam.x*z*dpr,-ui.cam.y*z*dpr);
@@ -146,16 +147,16 @@ function focusAt(c,r){const p=center(c,r),z=ui.cam.z;ui.cam.x=p.x-vw/2/z;ui.cam.
 setInterval(()=>{try{if(G&&!pending){const m=$id('modal');const s=sky();if(s&&!seen(s)&&G.turn<=s.at+2&&(!m||m.hidden||modalKind==='choice'||modalKind==='draft'))showStrike(false)}}catch(e){}},500);
 // After the card, bring back any hard choice or insight draft it pushed aside.
 const resume=()=>setTimeout(()=>{try{if(!G||G.over||modalKind!=null)return;if(G.players[0].choice&&openChoice())return;if(G.players[0].draft)openDraft()}catch(e){}},400);
-document.addEventListener('click',e=>{if(modalKind==='sky'&&e.target.closest('[data-x="closem"]'))resume();
+document.addEventListener('click',(e    )=>{if(modalKind==='sky'&&e.target.closest('[data-x="closem"]'))resume();
   const b=e.target.closest('[data-x="skygo"],[data-x="skyread"]');if(!b)return;const s=sky();if(!s)return;
   if(b.dataset.x==='skygo'){closeModal();focusAt(s.c,s.r);resume()}else showStrike(true)},true);
 
 // ---------- overview and tile notes (only once it has happened) ----------
 const _overview=overview;
-overview=function(){let h=_overview();try{const s=sky(),me=G.players[0].sky;if(!s)return h;
+window.overview=function(){let h=_overview();try{const s=sky(),me=G.players[0].sky;if(!s)return h;
   h+=`<div class="note"><b>The Starfall</b> (turn ${s.at})${veilOn()?` · dust veil until turn ${s.until}`:''}${me?`<ul style="margin:4px 0 0 16px;padding:0">${me.lines.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}<button class="btn" style="margin-top:6px;padding:3px 10px" data-x="skyread">Read the Starfall report</button></div>`}catch(e){}return h};
 const _climateHTML=climateHTML;
-climateHTML=function(c,r){let h=_climateHTML(c,r);try{const s=sky();if(!s)return h;const t=T(c,r);
+window.climateHTML=function(c,r){let h=_climateHTML(c,r);try{const s=sky();if(!s)return h;const t=T(c,r);
   if(t.t==='crater')h+='<div class="note"><b>Starfall Crater:</b> scorched rock thick with starmetal. No food, but rich in ore and lumen.</div>';
   else if(t.t==='ash')h+='<div class="note"><b>Ashfall:</b> land buried under the Starfall\'s ash. No food grows yet.</div>';
   if(veilOn())h+=`<div class="note"><b>Dust veil</b> until turn ${s.until}: hearths lose food and lumen while it hangs over the world.</div>`}catch(e){}return h};

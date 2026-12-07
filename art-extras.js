@@ -1,3 +1,4 @@
+// Built from src/art-extras.ts by tools/ts/build.py. Edit the .ts, not this file.
 // Dusk Meridian: painted map tiles, title / victory / defeat scenes and event cards.
 // Loaded by a <script src="art-extras.js"> tag after the main game script, in both
 // dusk-meridian.html and dusk-meridian-online.html. Every image is optional: if a file
@@ -44,7 +45,7 @@ const TEX_WORLD=170; // world units one texture repeat covers (a cell is ~52 wid
 TEXK.forEach(k=>{const im=new Image();im.onload=()=>{TEX[k]=im;delete PAT[k];try{terrainDirty=true;kick()}catch(e){}};im.src=`${DIR}terrain/${k}.webp`});
 function pat(g,k){if(PAT[k]&&PAT[k].g===g)return PAT[k].p;const p=g.createPattern(TEX[k],'repeat');if(p&&p.setTransform)p.setTransform(new DOMMatrix().scale(TEX_WORLD/TEX[k].width));PAT[k]={g,p};return p}
 const origPaint=paintTile;
-paintTile=function(g,t){const im=TEX[t.t];if(!im)return origPaint(g,t);
+window.paintTile=function(g,t){const im=TEX[t.t];if(!im)return origPaint(g,t);
   const K=idx(t.c,t.r),B=TER[t.t],{x,y}=center(t.c,t.r);
   g.save();cellPath(g,K);g.fillStyle=B.col;g.fill();g.strokeStyle=B.col;g.lineWidth=1.4;g.stroke();g.clip();
   // painted texture in world space, so a run of the same terrain reads as one continuous painting
@@ -68,9 +69,9 @@ function decorate(kind){const sheet=$id('sheet'),modal=$id('modal');if(!sheet||!
     have(src,()=>{if(modalKind===kind){modal.style.setProperty('--dm-scene',`url("${src}")`);modal.classList.add('dm-scene')}});return}
   if(kind==='choice'&&G&&G.players&&G.players[0].choice&&!sheet.querySelector('.dm-evart'))sheet.insertAdjacentHTML('afterbegin',dmEventArt(G.players[0].choice.k))}
 const origOpen=openModal;
-openModal=function(html,kind){const r=origOpen.apply(this,arguments);try{decorate(kind)}catch(e){}return r};
+window.openModal=function(html,kind){const r=origOpen.apply(this,arguments);try{decorate(kind)}catch(e){}return r};
 const origClose=closeModal;
-closeModal=function(){const r=origClose.apply(this,arguments);const m=$id('modal');if(m){m.classList.remove('dm-scene');m.style.removeProperty('--dm-scene')}return r};
+window.closeModal=function(){const r=origClose.apply(this,arguments);const m=$id('modal');if(m){m.classList.remove('dm-scene');m.style.removeProperty('--dm-scene')}return r};
 try{if(typeof modalKind!=='undefined'&&modalKind)decorate(modalKind)}catch(e){}
 
 // ---------- twilight event cards ----------

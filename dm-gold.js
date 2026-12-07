@@ -1,3 +1,4 @@
+// Built from src/dm-gold.ts by tools/ts/build.py. Edit the .ts, not this file.
 // Dusk Meridian: the fifth crew, the Gilded Cantors (gold, AI only).
 // Loaded by <script src="dm-gold.js"> after dm-starfall.js, in both dusk-meridian.html and dusk-meridian-online.html.
 // Like dm-rules.js it wraps the main script's global functions.
@@ -113,36 +114,36 @@ function checkSecret(){const g=goldId();
 
 // The Vault opens at the very start of turn 21, right after the turn counter moves on (host only).
 const _tickEvent=tickEvent;
-tickEvent=function(){_tickEvent();try{if(!info()&&G.turn>=START.turn)emerge();if(info())checkSecret()}catch(e){console.warn(e)}};
+window.tickEvent=function(){_tickEvent();try{if(!info()&&G.turn>=START.turn)emerge();if(info())checkSecret()}catch(e){console.warn(e)}};
 
 // ---------- what makes them different ----------
 const _shardLum=shardLum;
-shardLum=function(p){let v=_shardLum(p);if(isGold(p))v+=(ab(p,'unison')?4:2)*G.shards.filter(s=>s.holder===p).length;return v};
+window.shardLum=function(p){let v=_shardLum(p);if(isGold(p))v+=(ab(p,'unison')?4:2)*G.shards.filter(s=>s.holder===p).length;return v};
 const _cityYield=cityYield;
-cityYield=function(ct){const y=_cityYield(ct);if(ct.rooted&&isGold(ct.owner)){const f=START.f;y.f+=f;y.net+=f;y.o+=START.o;if(ab(ct.owner,'recall'))y.l+=1}return y};
+window.cityYield=function(ct){const y=_cityYield(ct);if(ct.rooted&&isGold(ct.owner)){const f=START.f;y.f+=f;y.net+=f;y.o+=START.o;if(ab(ct.owner,'recall'))y.l+=1}return y};
 const _defStrength=defStrength;
 let ATK=null;
-defStrength=function(d,ct){let v=_defStrength(d,ct);if(d&&isGold(d.owner)&&ab(d.owner,'gilded'))v*=1.15;if(ATK)v/=1.15;return v};
+window.defStrength=function(d,ct){let v=_defStrength(d,ct);if(d&&isGold(d.owner)&&ab(d.owner,'gilded'))v*=1.15;if(ATK)v/=1.15;return v};
 // Gilded Ranks: a Cantor attacker strikes 15% harder (applied, like dm-rules does, by easing the defender's strength).
 const _attack=attack;
-attack=function(a,c,r){const was=ATK;ATK=a&&isGold(a.owner)&&ab(a.owner,'gilded')&&!(unitAt(c,r)&&unitAt(c,r).owner===a.owner)?a:null;try{return _attack.apply(this,arguments)}finally{ATK=was}};
+window.attack=function(a,c,r){const was=ATK;ATK=a&&isGold(a.owner)&&ab(a.owner,'gilded')&&!(unitAt(c,r)&&unitAt(c,r).owner===a.owner)?a:null;try{return _attack.apply(this,arguments)}finally{ATK=was}};
 // They keep to the Meridian: the AI only raises or moves Cantor hearths within a few columns of the middle of the map, and
 // at most START.maxH of them (sims: Cantor hearths spreading over the empty west fed the western crews and cost the east
 // starts a third of their wins).
 const nearMeridian=(c,r)=>Math.abs(c+0.5*(r&1)-W/2)<=START.band;
 const _siteScore=siteScore;
-siteScore=function(p,c,r,turn,self){if(isGold(p)&&!nearMeridian(c,r))return-1;return _siteScore.apply(this,arguments)};
+window.siteScore=function(p,c,r,turn,self){if(isGold(p)&&!nearMeridian(c,r))return-1;return _siteScore.apply(this,arguments)};
 const _aiBuild=aiBuild;
-aiBuild=function(ct){const k=_aiBuild(ct);if(k!=='wayfarer'||!isGold(ct.owner))return k;const p=ct.owner;
+window.aiBuild=function(ct){const k=_aiBuild(ct);if(k!=='wayfarer'||!isGold(ct.owner))return k;const p=ct.owner;
   if(G.cities.filter(x=>x.owner===p).length+G.units.filter(u=>u.owner===p&&u.type==='wayfarer').length<START.maxH)return k;const opts=buildOptions(ct);
   const gw=opts.filter(x=>BLD[x]&&BLD[x].kind==='ground');return gw.length?gw[Math.floor(Math.random()*gw.length)]:opts.includes('lancer')?'lancer':'warden'};
 // They are slow to trust anyone.
 const _mood=mood;
-mood=function(q){let m=_mood(q);if(isGold(q))m-=0.2;return m};
+window.mood=function(q){let m=_mood(q);if(isGold(q))m-=0.2;return m};
 
 // ---------- music: the Cantors' hymn while their cards are open and on the turn they come up ----------
 const _musicKey=musicKey;
-musicKey=function(){const k=_musicKey();try{const g=info();if(k&&g&&(modalKind==='gold'||(G.turn<=g.at+1&&G.turn>=g.at)))return'gold-'+(G.turn>=STILL_TURN?'stillness':'dawn')}catch(e){}return k};
+window.musicKey=function(){const k=_musicKey();try{const g=info();if(k&&g&&(modalKind==='gold'||(G.turn<=g.at+1&&G.turn>=g.at)))return'gold-'+(G.turn>=STILL_TURN?'stillness':'dawn')}catch(e){}return k};
 const hymn=()=>{try{musicTick()}catch(e){}};
 
 // ---------- cards ----------
@@ -182,13 +183,13 @@ setInterval(()=>{try{if(!G||pending||G.over)return;const m=$id('modal');const fr
   const me=G.players[0].secret;if(me&&!seen('secret',me.t)){markSeen('secret',me.t);showSecret()}}catch(e){}},600);
 // After a card, bring back any hard choice or insight draft it pushed aside, and the crew's own music.
 const resume=()=>setTimeout(()=>{try{hymn();if(!G||G.over||modalKind!=null)return;if(G.players[0].choice&&openChoice())return;if(G.players[0].draft)openDraft()}catch(e){}},400);
-document.addEventListener('click',e=>{if(modalKind==='gold'&&e.target.closest('[data-x="closem"]'))resume();
+document.addEventListener('click',(e    )=>{if(modalKind==='gold'&&e.target.closest('[data-x="closem"]'))resume();
   const b=e.target.closest('[data-x="goldgo"],[data-x="goldread"],[data-x="goldsecret"]');if(!b)return;const g=info();if(!g)return;
   if(b.dataset.x==='goldgo'){closeModal();focusAt(g.c,g.r);resume()}else if(b.dataset.x==='goldread')showEmerge(true);else showSecret()},true);
 
 // ---------- the light over the Vault ----------
 const _draw=draw;
-draw=function(){_draw();try{const g=info();if(!g)return;drawVault(g)}catch(e){}};
+window.draw=function(){_draw();try{const g=info();if(!g)return;drawVault(g)}catch(e){}};
 function drawVault(g){const P=G.players[0];if(!P.exp[idx(g.c,g.r)])return;const z=ui.cam.z,now=performance.now(),p=center(g.c,g.r);
   ctx.setTransform(dpr*z,0,0,dpr*z,-ui.cam.x*z*dpr,-ui.cam.y*z*dpr);
   const ct=cityAt(g.c,g.r),held=ct&&isGold(ct.owner);
@@ -203,7 +204,7 @@ function drawVault(g){const P=G.players[0];if(!P.exp[idx(g.c,g.r)])return;const 
 
 // ---------- overview: a note once they have come up ----------
 const _overview=overview;
-overview=function(){let h=_overview();try{const g=info();if(!g)return h;const gi=goldId();const me=G.players[0];if(me.gold)return h;
+window.overview=function(){let h=_overview();try{const g=info();if(!g)return h;const gi=goldId();const me=G.players[0];if(me.gold)return h;
   h+=`<div class="note"><b>The Gilded Cantors</b> came up out of their Vault on turn ${g.at}.${gi>=0&&alive(gi)?' They want every shard; if their choir finishes, every other crew loses.':' They have been scattered.'}
   ${me.secret?' You know the Secret of the Stillness: your units attune shards a turn faster.':' Take one of their hearths, or hold a shard pact with them, to learn the Secret of the Stillness.'}
   <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" style="padding:3px 10px" data-x="goldread">About the Cantors</button>${me.secret?'<button class="btn" style="padding:3px 10px" data-x="goldsecret">Read the Secret</button>':''}</div></div>`}catch(e){}return h};

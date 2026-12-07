@@ -1,3 +1,4 @@
+// Built from src/dm-chronicle.ts by tools/ts/build.py. Edit the .ts, not this file.
 // Dusk Meridian v27: the Chronicle. Records every crew's growth turn by turn, their battles and the turning points of a
 // world, and shows them on the end screen (and from the overview mid-game). Only the host (or a solo game) records; guests
 // read the same G.chron from the host's state, so everyone sees the same chronicle.
@@ -17,7 +18,7 @@ function init(){const C={v:1,t0:G.turn,s:{},ev:[],b:{},own:{},alive:{},dip:{},he
   for(const Q of G.players)C.alive[crew(Q.id)]=alive(Q.id)?1:0;
   if(G.x&&G.x.sky)C.star=G.x.sky.at||G.turn;if(G.x&&G.x.gold)C.gold=G.x.gold.at||G.turn;return C}
 const B=c=>{const C=G.chron;return C.b[c]||(C.b[c]={f:0,k:0,l:0,h:0,hl:0})};
-const ev=(k,c,n,t)=>{G.chron.ev.push({t:t||G.turn,k,c,n});if(G.chron.ev.length>400)G.chron.ev.splice(0,G.chron.ev.length-400)};
+const ev=(k,c,n ,t )=>{G.chron.ev.push({t:t||G.turn,k,c,n});if(G.chron.ev.length>400)G.chron.ev.splice(0,G.chron.ev.length-400)};
 // One row per crew per turn: [hearths, people, army, shards held, score, lumen].
 function rec(){if(!G||!G.players||!host())return;const C=G.chron||init();const t=G.turn;
   for(const Q of G.players){const c=crew(Q.id);if(c==null)continue;
@@ -45,14 +46,14 @@ function rec(){if(!G||!G.players||!host())return;const C=G.chron||init();const t
   if(t>=15){let best=null,bs=-1;for(const Q of G.players){if(!alive(Q.id))continue;const s=score(Q.id);if(s>bs){bs=s;best=crew(Q.id)}}
     if(best!=null&&best!==C.lead){if(C.cand===best)C.cn++;else{C.cand=best;C.cn=1}if(C.cn>=3){C.lead=best;ev('lead',[best],null,t-2)}}else{C.cand=null;C.cn=0}}}
 // ---- hooks ----
-const oNew=newGame;newGame=function(){const r=oNew.apply(this,arguments);try{if(G){delete G.chron;if(host())rec()}}catch(e){console.warn('chronicle',e)}return r};
-const oEnd=endTurn;endTurn=function(){const r=oEnd.apply(this,arguments);try{if(G&&!G.over)rec()}catch(e){console.warn('chronicle',e)}return r};
-const oShow=showEnd;showEnd=function(){try{if(G&&G.over&&host()&&!(G.chron&&G.chron.done)){rec();if(G.chron){G.chron.done=1;G.chron.over=Object.assign({},G.over,{who:crew(G.over.who)})}if(typeof MP!=='undefined'&&MP.role==='host'&&typeof mpDirty==='function')mpDirty()}}catch(e){console.warn('chronicle',e)}return oShow.apply(this,arguments)};
-const oAtk=attack;attack=function(a,c,r){let pre=null;try{if(G&&host()){if(!G.chron)init();const d=unitAt(c,r),ct=cityAt(c,r);
+const oNew=newGame;window.newGame=function(){const r=oNew.apply(this,arguments);try{if(G){delete G.chron;if(host())rec()}}catch(e){console.warn('chronicle',e)}return r};
+const oEnd=endTurn;window.endTurn=function(){const r=oEnd.apply(this,arguments);try{if(G&&!G.over)rec()}catch(e){console.warn('chronicle',e)}return r};
+const oShow=showEnd;window.showEnd=function(){try{if(G&&G.over&&host()&&!(G.chron&&G.chron.done)){rec();if(G.chron){G.chron.done=1;G.chron.over=Object.assign({},G.over,{who:crew(G.over.who)})}if(typeof MP!=='undefined'&&MP.role==='host'&&typeof mpDirty==='function')mpDirty()}}catch(e){console.warn('chronicle',e)}return oShow.apply(this,arguments)};
+const oAtk=attack;window.attack=function(a,c,r){let pre=null;try{if(G&&host()){if(!G.chron)init();const d=unitAt(c,r),ct=cityAt(c,r);
     const tgt=d?d.owner:ct?ct.owner:-1;pre={a,d,ct,ac:crew(a.owner),dc:tgt===WILD?null:crew(tgt),cown:ct&&ct.owner}}}catch(e){}
   const res=oAtk.apply(this,arguments);
   try{if(pre&&G.chron){const{a,d,ct,ac,dc}=pre;if(ac==null)return res;const C=G.chron;
-    if(dc!=null&&!Object.values(C.b).some(x=>x.f>0))ev('first',[ac,dc]);
+    if(dc!=null&&!(Object.values(C.b)         ).some(x=>x.f>0))ev('first',[ac,dc]);
     B(ac).f++;const aDead=!G.units.includes(a);
     if(d){const dDead=!G.units.includes(d);if(dDead){B(ac).k++;if(dc!=null)B(dc).l++}if(aDead){B(ac).l++;if(dc!=null)B(dc).k++}}
     else if(ct){if(aDead){B(ac).l++;if(dc!=null)B(dc).k++}if(!G.cities.includes(ct)||ct.owner!==pre.cown){B(ac).h++;if(dc!=null)B(dc).hl++}}}}catch(e){}
@@ -96,7 +97,7 @@ function chart(C,me){const W0=760,H0=230,L=40,R=12,T=14,Bm=26;const crews=Object
   const step=(t1-t0)>100?25:(t1-t0)>40?10:5;for(let t=Math.ceil(t0/step)*step;t<=t1;t+=step)g+=`<text x="${X(t)}" y="${H0-8}" text-anchor="middle" font-size="11" fill="#8a80a0">${t}</text>`;
   const mark=(t,label,col)=>{if(!t||t<t0||t>t1)return'';const x=X(t);return`<line x1="${x}" x2="${x}" y1="${T}" y2="${H0-Bm}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/><text x="${x>W0-90?x-4:x+4}" text-anchor="${x>W0-90?'end':'start'}" y="${T+10}" font-size="11" fill="${col}">${label}</text>`};
   g+=mark(C.star,'Starfall','#b0607a')+mark(C.gold,'Cantors','#a07a1a');
-  const order=crews.slice().sort((a,b)=>(a===me)-(b===me));
+  const order=crews.slice().sort((a,b)=>((a===me)       )-((b===me)       ));
   for(const c of order){const S=C.s[c];const pts=S.r.map((r,k)=>`${X(S.t0+k).toFixed(1)},${Y(r[i]).toFixed(1)}`).join(' ');
     g+=`<polyline points="${pts}" fill="none" stroke="${cCol(c)}" stroke-width="${c===me?3.4:2.3}" stroke-linejoin="round" stroke-linecap="round" opacity="${c===me?1:.85}"/>`;
     const last=S.r[S.r.length-1];if(last)g+=`<circle cx="${X(S.t0+S.r.length-1)}" cy="${Y(last[i])}" r="3.5" fill="${cCol(c)}"/>`}
@@ -120,7 +121,7 @@ function body(){const C=G&&G.chron;if(!C||!Object.keys(C.s).length)return'<p cla
 ${all.length>km.length?`<details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Every moment (${all.length})</summary><ul style="list-style:none;padding:0;margin:6px 0 0;line-height:1.5;max-height:260px;overflow:auto">${all.map(li).join('')}</ul></details>`:''}</div>`}
 window.dmChron={rec,body,
   open(){openModal(`<h1>Chronicle</h1><p class="sub">Turn ${G.turn}. How every crew has grown so far, and the moments that shaped this world.</p>${body()}<div class="row" style="margin-top:14px"><button class="btn primary" data-x="closem">Back to the game</button></div>`,'chron')}};
-document.addEventListener('click',e=>{const m=e.target.closest('[data-chm]');if(m&&G&&G.chron){metric=m.dataset.chm;const box=document.getElementById('dmChronChart');if(box)box.innerHTML=chart(G.chron,G.order[0]);
-    for(const b of document.querySelectorAll('[data-chm]')){const on=b.dataset.chm===metric;b.style.background=on?'var(--ink)':'';b.style.color=on?'#fff':'';b.style.borderColor=on?'var(--ink)':''}return}
+document.addEventListener('click',(e    )=>{const m=e.target.closest('[data-chm]');if(m&&G&&G.chron){metric=m.dataset.chm;const box=document.getElementById('dmChronChart');if(box)box.innerHTML=chart(G.chron,G.order[0]);
+    for(const b of document.querySelectorAll             ('[data-chm]')){const on=b.dataset.chm===metric;b.style.background=on?'var(--ink)':'';b.style.color=on?'#fff':'';b.style.borderColor=on?'var(--ink)':''}return}
   const o=e.target.closest('[data-x="chron"]');if(o&&G)window.dmChron.open()});
 })();

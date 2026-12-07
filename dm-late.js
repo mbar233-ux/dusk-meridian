@@ -1,3 +1,4 @@
+// Built from src/dm-late.ts by tools/ts/build.py. Edit the .ts, not this file.
 // Dusk Meridian: the late game. The Second Hymn, leader rank IV and Elders, and the Last Thaw start.
 // Loaded by <script src="dm-late.js"> after dm-maps.js, in both dusk-meridian.html and the online build.
 // Like dm-rules.js and dm-gold.js it wraps the main script's global functions.
@@ -56,7 +57,7 @@ function silence(by,how){const h=hy();if(!h||h.end!=null)return;h.end=G.turn;h.b
   if(g>=0)for(const ct of G.cities)if(ct.owner===g&&ct.id!==h.bell)ct.pop=Math.max(1,ct.pop-2);
   climDirty=true}
 // The singers fill the Bell hearth: no troops can stand in it while the Hymn is sung. Any that are there step outside.
-function clearBell(ct){ct=ct||bellCity();if(!ct)return;const u=unitAt(ct.c,ct.r);if(!u||u.owner!==ct.owner)return;
+function clearBell(ct ){ct=ct||bellCity();if(!ct)return;const u=unitAt(ct.c,ct.r);if(!u||u.owner!==ct.owner)return;
   const out=nbrs(ct.c,ct.r).filter(([a,b])=>passable(a,b)&&!unitAt(a,b)&&!cityAt(a,b)).concat(within(ct.c,ct.r,2).filter(([a,b])=>passable(a,b)&&!unitAt(a,b)&&!cityAt(a,b)));
   if(out.length){u.c=out[0][0];u.r=out[0][1];u.fort=true;u.path=[]}else G.units.splice(G.units.indexOf(u),1)}
 // The Bell cracks as the Hymn goes on: its integrity can be at most maxHp*(1-crack*verses/need), so the last verses are the time to strike.
@@ -74,17 +75,17 @@ function tickHymn(){const h=hy();if(!h||h.end!=null)return;const g=goldId();cons
   if(left===5||left===2)log(`The Second Hymn at ${h.name}: ${left} verses left.`,'all','alert')}
 // The Bell is checked before the main tick, so a taken Bell counts before dm-gold.js makes it crumble.
 const _tickEvent=tickEvent;
-tickEvent=function(){try{if(singingNow())tickHymn()}catch(e){console.warn(e)}_tickEvent();try{if(G.x&&!hy())maybeBegin();rankUp()}catch(e){console.warn(e)}};
+window.tickEvent=function(){try{if(singingNow())tickHymn()}catch(e){console.warn(e)}_tickEvent();try{if(G.x&&!hy())maybeBegin();rankUp()}catch(e){console.warn(e)}};
 const _aiTurn=aiTurn;
-aiTurn=function(p){const r=_aiTurn.apply(this,arguments);try{if(singingNow()&&isGold(p))clearBell()}catch(e){}return r};
+window.aiTurn=function(p){const r=_aiTurn.apply(this,arguments);try{if(singingNow()&&isGold(p))clearBell()}catch(e){}return r};
 // The Bell hearth stays where it is while it sings.
 const _aiHearth=aiHearth;
-aiHearth=function(ct){if(ct.bell&&singingNow()&&ct.rooted)return;return _aiHearth(ct)};
+window.aiHearth=function(ct){if(ct.bell&&singingNow()&&ct.rooted)return;return _aiHearth(ct)};
 const _uproot=uproot;
-uproot=function(ct){if(ct&&ct.bell&&singingNow()){if(ct.owner===0&&!QUIET)toast('The Bell cannot move while the Hymn is sung.');return}return _uproot.apply(this,arguments)};
+window.uproot=function(ct){if(ct&&ct.bell&&singingNow()){if(ct.owner===0&&!QUIET)toast('The Bell cannot move while the Hymn is sung.');return}return _uproot.apply(this,arguments)};
 // The other crews' AI sends part of its army against the Bell while the Hymn is sung.
 const _aiMil=aiMil;
-aiMil=function(u,jobs){const h=hy();
+window.aiMil=function(u,jobs){const h=hy();
   if(h&&h.end==null&&!isGold(u.owner)&&u.owner!==WILD&&G.players[u.owner]&&G.players[u.owner].ai&&!UT[u.type].civ&&UT[u.type].atk>0&&u.type!=='outrider'&&u.job==null&&u.hp>4&&u.id%HY.host!==0){
     const ct=bellCity();const here=cityAt(u.c,u.r);
     if(ct&&!(here&&here.owner===u.owner)&&dist(u.c,u.r,ct.c,ct.r)<=HY.reach){
@@ -99,12 +100,12 @@ aiMil=function(u,jobs){const h=hy();
 // While they sing, the Cantors around the Bell hold less firm, and the Bell's walls shake with the hymn.
 const nearBell=(c,r)=>{const h=hy();return!!(h&&h.end==null&&dist(c,r,h.c,h.r)<=2)};
 const _defStrength=defStrength;
-defStrength=function(d,ct){let v=_defStrength.apply(this,arguments);try{if(d&&isGold(d.owner)&&nearBell(d.c,d.r))v*=HY.singers}catch(e){}return v};
+window.defStrength=function(d,ct){let v=_defStrength.apply(this,arguments);try{if(d&&isGold(d.owner)&&nearBell(d.c,d.r))v*=HY.singers}catch(e){}return v};
 const _cityStrength=cityStrength;
-cityStrength=function(ct){let v=_cityStrength.apply(this,arguments);try{if(ct&&ct.bell&&singingNow())v*=HY.walls}catch(e){}return v};
+window.cityStrength=function(ct){let v=_cityStrength.apply(this,arguments);try{if(ct&&ct.bell&&singingNow())v*=HY.walls}catch(e){}return v};
 // ...and they do not rest: Cantor units around the Bell don't heal while the Hymn is sung.
 const _endTurn=endTurn;
-endTurn=function(){let keep=null;try{if(singingNow()){keep=new Map();for(const u of G.units)if(isGold(u.owner)&&nearBell(u.c,u.r))keep.set(u,u.hp)}}catch(e){}
+window.endTurn=function(){let keep=null;try{if(singingNow()){keep=new Map();for(const u of G.units)if(isGold(u.owner)&&nearBell(u.c,u.r))keep.set(u,u.hp)}}catch(e){}
   const r=_endTurn.apply(this,arguments);if(keep)for(const[u,hp]of keep)if(u.hp>hp)u.hp=hp;return r};
 // Near the Bell the AI presses the siege against the Cantors even at poor odds (the Hymn will not wait), the Bell first.
 function hymnStrike(u,ct){if(u.moves<=0||dist(u.c,u.r,ct.c,ct.r)>HY.siegeR)return false;let best=null,bo=0;
@@ -113,12 +114,12 @@ function hymnStrike(u,ct){if(u.moves<=0||dist(u.c,u.r,ct.c,ct.r)>HY.siegeR)retur
   if(best&&bo>=HY.siege){attack(u,best[0],best[1]);return true}return false}
 // The AI crews call a hymn truce among themselves while the Hymn is sung (crews with a human at the helm keep their own treaties).
 const _rel=rel;
-rel=function(a,b){const r=_rel(a,b);try{if(r==='war'&&HY.aiTruce&&singingNow()&&a!==WILD&&b!==WILD&&G.players[a]&&G.players[b]&&G.players[a].ai&&G.players[b].ai&&!G.players[a].gold&&!G.players[b].gold)return'truce'}catch(e){}return r};
+window.rel=function(a,b){const r=_rel(a,b);try{if(r==='war'&&HY.aiTruce&&singingNow()&&a!==WILD&&b!==WILD&&G.players[a]&&G.players[b]&&G.players[a].ai&&G.players[b].ai&&!G.players[a].gold&&!G.players[b].gold)return'truce'}catch(e){}return r};
 // Rival leaders are readier to make a truce with you while the Hymn is sung.
 const _mood=mood;
-mood=function(q){let m=_mood(q);if(singingNow()&&!isGold(q))m+=HY.mood;return m};
+window.mood=function(q){let m=_mood(q);if(singingNow()&&!isGold(q))m+=HY.mood;return m};
 const _score=score;
-score=function(p){const P=G.players[p];return _score(p)+(P&&P.verse?HY.verseScore:0)};
+window.score=function(p){const P=G.players[p];return _score(p)+(P&&P.verse?HY.verseScore:0)};
 
 // ================= 2. Leader rank IV and Elders =================
 const P4={
@@ -145,15 +146,15 @@ function retire(p,li){const P=G.players[p];if(!canRetire(p)||li===P.leader||!(li
 // AI: a crew passes the torch once its leader reaches rank III some of the time (decided once, tuned with the sims).
 const AI={retire:1/3};
 const _endPhase=endPhase;
-endPhase=function(p){const r=_endPhase.apply(this,arguments);try{const P=G.players[p];if(P&&P.ai&&canRetire(p)&&P.x.rdec==null){P.x.rdec=Math.random()<AI.retire?1:0;if(P.x.rdec){const opts=[0,1,2].filter(i=>i!==P.leader);retire(p,opts[Math.floor(Math.random()*opts.length)])}}}catch(e){console.warn(e)}return r};
+window.endPhase=function(p){const r=_endPhase.apply(this,arguments);try{const P=G.players[p];if(P&&P.ai&&canRetire(p)&&P.x.rdec==null){P.x.rdec=Math.random()<AI.retire?1:0;if(P.x.rdec){const opts=[0,1,2].filter(i=>i!==P.leader);retire(p,opts[Math.floor(Math.random()*opts.length)])}}}catch(e){console.warn(e)}return r};
 const _runCmd=runCmd;
-runCmd=function(m){if(m&&m.a==='x'&&m.k==='retire'){if(retire(0,+m.li)){if(!QUIET)sfx('shard');if(modalKind==='torch')closeModal();refresh();save()}return}return _runCmd(m)};
+window.runCmd=function(m){if(m&&m.a==='x'&&m.k==='retire'){if(retire(0,+m.li)){if(!QUIET)sfx('shard');if(modalKind==='torch')closeModal();refresh();save()}return}return _runCmd(m)};
 // Rank IV also counts when renown was given without a deed (the Last Thaw, old saves).
 function rankUp(){for(const P of G.players){const x=P&&P.x;if(x&&x.rank===3&&x.xp>=RANK4)R.addXP(P.id,0)}}
 
 // ================= 3. The Last Thaw =================
 const _applyOpt=applyOpt;
-applyOpt=function(o){_applyOpt(o);try{TURN_LIMIT=o&&o.start==='thaw'?THAW.from+THAW.len:150}catch(e){}};
+window.applyOpt=function(o){_applyOpt(o);try{TURN_LIMIT=o&&o.start==='thaw'?THAW.from+THAW.len:150}catch(e){}};
 function freeNear(c,r){return within(c,r,2).filter(([a,b])=>!(a===c&&b===r)&&passable(a,b)&&!unitAt(a,b)&&!shardAt(a,b)&&!cityAt(a,b))}
 function setupThaw(){
   const T0=THAW.from;G.turn=T0;if(!G.x)G.x={wx:[]};G.x.thaw={from:T0,end:T0+THAW.len};
@@ -189,11 +190,11 @@ function setupThaw(){
   try{if(window.dmChron){delete G.chron;dmChron.rec()}}catch(e){}
   terrainDirty=true;climDirty=true}
 const _newGame=newGame;
-newGame=function(){const r=_newGame.apply(this,arguments);try{if(G&&G.opt&&G.opt.start==='thaw'&&G.turn===1)setupThaw()}catch(e){console.warn(e)}return r};
+window.newGame=function(){const r=_newGame.apply(this,arguments);try{if(G&&G.opt&&G.opt.start==='thaw'&&G.turn===1)setupThaw()}catch(e){console.warn(e)}return r};
 
 // ================= end of the game =================
 const _showEnd=showEnd;
-showEnd=function(){_showEnd.apply(this,arguments);try{const o=G.over;if(!o||QUIET||G.players[0].ai)return;const p=$id('sheet')&&$id('sheet').querySelector('p');if(!p)return;
+window.showEnd=function(){_showEnd.apply(this,arguments);try{const o=G.over;if(!o||QUIET||G.players[0].ai)return;const p=$id('sheet')&&$id('sheet').querySelector('p');if(!p)return;
   if(o.how==='stillness')p.innerHTML=`The Gilded Cantors sang the Second Hymn to its last verse. The shards fell silent one by one, the dusk band froze where it stood, and Kessa is still now for good. Down in their Vault the Cantors will wait out the endless night, as they waited out the first one. No crew outlasts the Stillness.`;
   else if(o.how==='score'&&G.x&&G.x.thaw)p.innerHTML=typeof scoreStory==='function'?'The Last Thaw is over. '+scoreStory(o,G.x.thaw.end):`The Last Thaw is over: turn ${G.x.thaw.end} has passed. Final scores: ${G.players.map(Q=>`${Q.id?FN[Q.id]:'you'} ${score(Q.id)}`).join(', ')}.`}catch(e){}};
 
@@ -233,7 +234,7 @@ function torchHTML(){const P=G.players[0],F=FACTION[0];const L=leaderOf(0);
   <div class="cards">${F.leaders.map((N,i)=>i===P.leader?'':`<button class="cardpick" data-x="torch" data-li="${i}"><div style="display:flex;gap:10px;align-items:center">${typeof portraitSVG==='function'?`<div style="width:56px;height:56px;flex:none;border-radius:10px;overflow:hidden">${portraitSVG(F.k,i)}</div>`:''}<div><b>${esc(N.n)}</b><br><span class="sub">${esc(N.t)}</span></div></div>
   <span class="sub"><b>${esc(N.an)}:</b> ${esc(N.ad)}</span><span class="sub">Rank II: ${esc((R.PERKS[N.ab]||[])[0]?R.PERKS[N.ab][0].t:'')}</span></button>`).join('')}</div>
   <div class="row"><button class="btn" data-x="closem">Not yet</button></div>`}
-document.addEventListener('click',e=>{if(modalKind==='hymn'&&e.target.closest('[data-x="closem"]'))resume();
+document.addEventListener('click',(e    )=>{if(modalKind==='hymn'&&e.target.closest('[data-x="closem"]'))resume();
   const b=e.target.closest('[data-x="hymngo"],[data-x="hymnread"],[data-x="torchopen"],[data-x="torch"]');if(!b||!G)return;const h=hy();
   if(b.dataset.x==='hymngo'&&h){closeModal();focusAt(h.c,h.r);resume()}
   else if(b.dataset.x==='hymnread'&&h){openModal(hymnHTML(),'hymn');tune()}
@@ -241,10 +242,10 @@ document.addEventListener('click',e=>{if(modalKind==='hymn'&&e.target.closest('[
   else if(b.dataset.x==='torch')act({a:'x',k:'retire',li:+b.dataset.li})},true);
 // Music: the Cantors' hymn while the Second Hymn is sung.
 const _musicKey=musicKey;
-musicKey=function(){const k=_musicKey();try{if(k&&singingNow()&&!G.over)return'hymn'}catch(e){}return k};
+window.musicKey=function(){const k=_musicKey();try{if(k&&singingNow()&&!G.over)return'hymn'}catch(e){}return k};
 
 const _overview=overview;
-overview=function(){let h=_overview();try{const me=G.players[0];const H=hy();
+window.overview=function(){let h=_overview();try{const me=G.players[0];const H=hy();
   if(H&&!me.gold){const r=verseRate();
     h+=H.end==null?`<div class="note" style="border-color:#d9a62e"><b>The Second Hymn</b> is sung at ${esc(H.name)}: ${H.v} of ${H.need} verses, ${r.v} a turn (${r.why.join(', ')}). If it finishes, every crew loses. Take ${esc(H.name)} to silence it.
       <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" style="padding:3px 10px" data-x="hymngo">Show the Bell</button><button class="btn" style="padding:3px 10px" data-x="hymnread">About the Hymn</button></div></div>`
@@ -255,7 +256,7 @@ overview=function(){let h=_overview();try{const me=G.players[0];const H=hy();
 
 // ================= the Bell on the map =================
 const _draw=draw;
-draw=function(){_draw();try{const h=hy();if(h&&h.end==null)drawBell(h)}catch(e){}};
+window.draw=function(){_draw();try{const h=hy();if(h&&h.end==null)drawBell(h)}catch(e){}};
 function drawBell(h){const P=G.players[0];if(!P.exp[idx(h.c,h.r)])return;const z=ui.cam.z,now=performance.now(),p=center(h.c,h.r);
   ctx.setTransform(dpr*z,0,0,dpr*z,-ui.cam.x*z*dpr,-ui.cam.y*z*dpr);
   for(let i=0;i<3;i++){const t=((now/2400)+i/3)%1;ctx.strokeStyle=`rgba(217,166,46,${(1-t)*.7})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,HS*(.6+t*2.4),0,7);ctx.stroke()}

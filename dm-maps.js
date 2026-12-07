@@ -1,3 +1,4 @@
+// Built from src/dm-maps.ts by tools/ts/build.py. Edit the .ts, not this file.
 // Dusk Meridian: map types ("Land" row in the setup screen).
 // Loaded by <script src="dm-maps.js"> after the other dm-*.js files, in both dusk-meridian.html and the online build.
 //
@@ -61,7 +62,7 @@ window.dmVaultSite=function(){if(!G||!G.opt||G.opt.land!=='bowl')return null;
     &&nbrs(t.c,t.r).filter(([c,r])=>passable(c,r)).length>=3);
   return cands.length?cands[Math.floor(Math.random()*cands.length)]:null};
 const _genMap=genMap;
-genMap=function(seed,np){if(typeof OPT==='object'&&OPT&&OPT.land==='bowl')return bowlMap(seed,np);return _genMap(seed,np)};
+window.genMap=function(seed,np){if(typeof OPT==='object'&&OPT&&OPT.land==='bowl')return bowlMap(seed,np);return _genMap(seed,np)};
 
 window.dmMaps={bowlMap,B};
 })();
