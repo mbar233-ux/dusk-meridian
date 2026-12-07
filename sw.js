@@ -108,8 +108,8 @@ const FILES = {
 "assets/terrain/sea.webp": "ae42c596f3",
 "audio.js": "4ff3c5fe9b",
 "dm-chronicle.js": "3e4cb40c60",
-"dm-gold.js": "ae2cd577c8",
-"dm-late.js": "9086ed8445",
+"dm-gold.js": "ad48785b7f",
+"dm-late.js": "5cbd4d8332",
 "dm-maps.js": "f1ae43f3a4",
 "dm-rules.js": "bc598157c2",
 "dm-starfall.js": "00a04d03a9",
@@ -117,9 +117,9 @@ const FILES = {
 "icons/icon-192.png": "8edbbfbfb8",
 "icons/icon-32.png": "fbb1ab5a49",
 "icons/icon-512.png": "173cdfd3d2",
-"index.html": "424f4c4cdd",
+"index.html": "5e9e6a4c33",
 "manifest.webmanifest": "57073956f7",
-"solo.html": "661a177901"
+"solo.html": "5dea156ebd"
 };
 const CACHE = 'dm-files', FONTS = 'dm-fonts';
 const BASE = new URL('./', self.location).href;

@@ -194,8 +194,8 @@ newGame=function(){const r=_newGame.apply(this,arguments);try{if(G&&G.opt&&G.opt
 // ================= end of the game =================
 const _showEnd=showEnd;
 showEnd=function(){_showEnd.apply(this,arguments);try{const o=G.over;if(!o||QUIET||G.players[0].ai)return;const p=$id('sheet')&&$id('sheet').querySelector('p');if(!p)return;
-  if(o.how==='stillness')p.innerHTML=`The Gilded Cantors sang the Second Hymn to its last verse. The shards fell silent one by one, the dusk band froze where it stood, and Kessa is still now for good, as the Cantors always meant it to be. No crew outlasts the Stillness.`;
-  else if(o.how==='score'&&G.x&&G.x.thaw)p.innerHTML=`The Last Thaw is over: turn ${G.x.thaw.end} has passed. Final scores: ${G.players.map(Q=>`${Q.id?FN[Q.id]:'you'} ${score(Q.id)}`).join(', ')}.`}catch(e){}};
+  if(o.how==='stillness')p.innerHTML=`The Gilded Cantors sang the Second Hymn to its last verse. The shards fell silent one by one, the dusk band froze where it stood, and Kessa is still now for good. Down in their Vault the Cantors will wait out the endless night, as they waited out the first one. No crew outlasts the Stillness.`;
+  else if(o.how==='score'&&G.x&&G.x.thaw)p.innerHTML=typeof scoreStory==='function'?'The Last Thaw is over. '+scoreStory(o,G.x.thaw.end):`The Last Thaw is over: turn ${G.x.thaw.end} has passed. Final scores: ${G.players.map(Q=>`${Q.id?FN[Q.id]:'you'} ${score(Q.id)}`).join(', ')}.`}catch(e){}};
 
 // ================= screens =================
 const art=k=>typeof window.dmEventArt==='function'?(window.dmEventArt(k)||''):'';
@@ -205,7 +205,7 @@ function markSeen(k,t){try{const v=(localStorage.getItem('dm-late-seen')||'').sp
 function focusAt(c,r){const p=center(c,r),z=ui.cam.z;ui.cam.x=p.x-vw/2/z;ui.cam.y=p.y-vh/2/z;clampCam();kick()}
 function hymnHTML(){const h=hy();const r=verseRate();
   return`${art('hymn')}<div><span class="kind k-Gift" style="background:#d9a62e;color:#3b2a05">Turn ${h.at}</span><h2 style="margin-top:6px">The Second Hymn</h2>
-  <p>At ${esc(h.name)} the great bell of the Gilded Cantors has begun to ring, and the Cantors have taken up a hymn nobody has heard since the world stopped: the second verse, the one that was lost. The dusk band shivers. The shards hum in answer.</p>
+  <p>At ${esc(h.name)} the great bell of the Gilded Cantors has begun to ring, and the Cantors have taken up a hymn older than the ark: the Second Hymn, which can make the Stillness last forever. If the Cantors cannot sing the shards for themselves, nobody will. The dusk band shivers. The shards hum in answer.</p>
   <p>If the hymn reaches its last verse, Kessa will stop for good, and every crew will lose.</p>
   <ul style="margin:0 0 6px 18px;padding:0"><li>It has ${h.need} verses. ${h.v} sung so far, ${r.v} a turn now (${r.why.join(', ')}).</li>
   <li>Take ${esc(h.name)} to silence it. Whoever takes it sings the Last Verse: +${HY.verseLum} lumen, +${HY.verseXP} renown and +${HY.verseScore} score.</li>

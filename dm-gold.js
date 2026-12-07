@@ -2,7 +2,7 @@
 // Loaded by <script src="dm-gold.js"> after dm-starfall.js, in both dusk-meridian.html and dusk-meridian-online.html.
 // Like dm-rules.js it wraps the main script's global functions.
 //
-// Lore: the Cantors sang the five shards and stopped the world on purpose. They have waited in the Gilded Vault under
+// Lore: the Cantors, Kessa's elders, foresaw the Stillness and hid from it. They have waited in the Gilded Vault under
 // the Meridian ever since. At the start of turn 21 (after turn 20), in every world, the Vault opens on a random spot of
 // open land in the middle of the map (under the Meridian) and the Cantors come up as an extra AI crew. They never take a seat:
 // not in the crew picker, not online. They are at war with everyone, hunt shards, and if their choir finishes, everyone
@@ -29,7 +29,7 @@ const START={turn:21,raze:1,band:4,maxH:4,pop:6,second:3,units:['warden','warden
 GOLDB={PCOL:'#d9a62e',PINK:'#7a5608',FN:'Gilded Cantors',
   NAMES:['The Gilded Vault','Aurum Stair','Stillbell','Cantorhold','Hymnfall','Meridian Gate','Gloriet','Brassmere','Vesperine','Goldwell','The Last Note','Halcyon','Quietus','Sealed Choir'],
   FACTION:{k:'gold',trait:'Keepers of the Song',d:'They know where every shard lies, and each shard they hold gives them +2 more lumen. AI only: they never take a seat. If their choir finishes, every other crew loses.',innate:[],
-    blurb:'They sang the five shards and stopped the world, on purpose. They have waited a thousand years under the Meridian, in the Gilded Vault, for the shards to be gathered again.',leaders:LEAD},
+    blurb:'They were the elders of Kessa long before the ark came down. They knew the shards would stop the world, and told nobody. They hid in the Gilded Vault under the Meridian while it stopped, and came up only when they could win.',leaders:LEAD},
   AIP:{army:8,warTurn:40,milBase:6,shardLim:16}};
 
 AGENDAS.stillkeeper={n:'Keeper of the Stillness',d:'Distrusts anyone who gathers shards, and warms to those who leave the song alone.',
@@ -162,9 +162,9 @@ function emergeHTML(){const g=info();
   <li>Take one of their hearths, or hold a shard pact with them, and you learn the Secret of the Stillness.</li></ul></div>
   <div class="row"><button class="btn primary" data-x="goldgo">See the Vault</button><button class="btn" data-x="closem">Close</button></div>`}
 const SECRET=[
-  'Kessa did not stop by accident. A thousand years ago its turning had begun to tear it apart: every dawn the Long Fire rose out of the east and burned a little more of the world, and the Cantors\' sky-watchers counted the dawns that were left. There were not many.',
-  'So the Cantors carried the five shards across the Meridian and sang them, all together, the one song that can hold a world still. They meant to hold it for a single breath, until the Long Fire had passed.',
-  'But the song needs every voice to be sung again, and the Cantors who knew the second verse froze in the first long night. The survivors sealed themselves in the Gilded Vault and waited for the shards to be gathered. Whoever sings the choir to its end decides what Kessa becomes. The Cantors mean it to be them.'];
+  'Long before the ark came down, the Cantors were the elders of Kessa. They kept the Long Count: the slow reckoning of the five shards, which wake and sing together once in a great age. When all five sing, Kessa stops turning.',
+  'When the ark landed, the count was nearly done. The elders knew what was coming, and they told the newcomers nothing. They carried their records into the Gilded Vault under the Meridian, sealed the door, and waited out the first long night while the world stopped above them.',
+  'The shards\' song is not over. Whoever makes the shards sing together again, and holds the song long enough, can tell Kessa what to become. The Cantors stayed below while the crews spread out, found the shards and fought over them. They came up when they judged they could win. They mean to be the ones who sing.'];
 function secretHTML(){const me=G.players[0].secret;
   return`${art('secret')}<div><span class="kind k-Gift" style="background:${GOLDB.PCOL};color:#3b2a05">The Secret of the Stillness</span><h2 style="margin-top:6px">Why the world stopped</h2>
   ${SECRET.map(s=>`<p>${s}</p>`).join('')}
