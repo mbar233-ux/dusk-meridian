@@ -93,21 +93,7 @@ window.cityYield=function(ct     ){const y=_cityYield(ct);const Q=G&&G.players[c
   if(veilOn()){l-=1;if(!dugIn(ct))f-=s.dust}
   y.f+=f;y.o=Math.max(0,y.o+o);y.l=Math.max(0,y.l+l);y.net+=f;return y};
 
-// ---------- painted crater and ash ----------
-const TEX={},PAT={};const TEX_WORLD=170;
-['crater','ash'].forEach(k=>{const im=new Image();im.onload=()=>{TEX[k]=im;delete PAT[k];try{terrainDirty=true;kick()}catch(e){}};im.src=`${DIR}terrain/${k}.webp`});
-function pat(g,k){if(PAT[k]&&PAT[k].g===g)return PAT[k].p;const p=g.createPattern(TEX[k],'repeat');if(p&&p.setTransform)p.setTransform(new DOMMatrix().scale(TEX_WORLD/TEX[k].width));PAT[k]={g,p};return p}
-const _paintTile=paintTile;
-window.paintTile=function(g,t){if(t.t!=='crater'&&t.t!=='ash')return _paintTile(g,t);
-  const K=idx(t.c,t.r),B=TER[t.t],{x,y}=center(t.c,t.r),R=n=>hash(t.c,t.r,n);
-  g.save();cellPath(g,K);g.fillStyle=B.col;g.fill();g.strokeStyle=B.col;g.lineWidth=1.4;g.stroke();g.clip();
-  if(TEX[t.t]){g.globalAlpha=.92;g.fillStyle=pat(g,t.t);g.fillRect(x-HS*1.5,y-HS*1.5,HS*3,HS*3);
-    g.globalAlpha=t.t==='crater'?.5:.4;g.globalCompositeOperation='color';g.fillStyle=B.col;g.fillRect(x-HS*1.5,y-HS*1.5,HS*3,HS*3);g.globalCompositeOperation='source-over';g.globalAlpha=1}
-  else if(t.t==='crater'){for(let i=0;i<3;i++){const ox=(R(i)-.5)*26,oy=(R(i+3)-.5)*20,s=6+R(i+6)*6;g.fillStyle='#6d5a7a';g.beginPath();g.ellipse(x+ox,y+oy,s,s*.6,0,0,7);g.fill();g.strokeStyle='#b7a6c2';g.lineWidth=1.4;g.beginPath();g.ellipse(x+ox,y+oy-1,s,s*.6,0,Math.PI*1.05,Math.PI*1.95);g.stroke()}}
-  else{g.fillStyle='rgba(110,95,110,.35)';for(let i=0;i<10;i++){g.beginPath();g.arc(x+(R(i)-.5)*40,y+(R(i+11)-.5)*34,1+R(i+22)*1.6,0,7);g.fill()}}
-  if(t.t==='crater'){g.globalAlpha=1;g.fillStyle='rgba(50,30,60,.28)';g.fillRect(x-HS*1.5,y-HS*1.5,HS*3,HS*3)}else{g.fillStyle='rgba(255,250,245,.22)';g.fillRect(x-HS*1.5,y-HS*1.5,HS*3,HS*3)}
-  const sh=g.createLinearGradient(x,y-HS,x,y+HS);sh.addColorStop(.5,'rgba(60,40,100,0)');sh.addColorStop(1,'rgba(60,40,100,.18)');g.fillStyle=sh;g.fillRect(x-HS*1.5,y-HS*1.5,HS*3,HS*3);
-  g.restore()};
+// crater and ashfall tiles are drawn by the map tile painter in art-extras (ink style)
 
 // ---------- drawing: the fall, the glowing core, the dust veil ----------
 let anim=null,sig='';

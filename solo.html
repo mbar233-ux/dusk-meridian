@@ -178,13 +178,13 @@ kbd{font-family:var(--f-body);font-size:10px;font-weight:700;border:1px solid cu
 // ================= Rules data =================
 let W=30,H=22;const SQ3=Math.sqrt(3),HS=30,PAD=14;
 const TER                       ={
-  sea:{n:'Glimmer Sea',f:1,o:0,l:0,m:99,d:1,col:'#8ebfee'},
-  meadow:{n:'Mossmeadow',f:2,o:0,l:0,m:1,d:1,col:'#cbe98f'},
-  grove:{n:'Puffwood',f:1,o:1,l:0,m:2,d:1.25,col:'#7fcf98'},
-  ridge:{n:'Lilac Ridge',f:0,o:2,l:0,m:2,d:1.5,col:'#c2a8ea'},
-  fen:{n:'Lantern Fen',f:1,o:0,l:1,m:2,d:1,col:'#8edcd2'},
-  glass:{n:'Rosequartz Flats',f:0,o:1,l:2,m:1,d:1,col:'#f5b9cf'},
-  peaks:{n:'Cloudspine',f:0,o:0,l:0,m:99,d:1,col:'#a79dbf'},
+  sea:{n:'Glimmer Sea',f:1,o:0,l:0,m:99,d:1,col:'#8fb4d6'},
+  meadow:{n:'Mossmeadow',f:2,o:0,l:0,m:1,d:1,col:'#c8d690'},
+  grove:{n:'Puffwood',f:1,o:1,l:0,m:2,d:1.25,col:'#80ad80'},
+  ridge:{n:'Lilac Ridge',f:0,o:2,l:0,m:2,d:1.5,col:'#b5a1cf'},
+  fen:{n:'Lantern Fen',f:1,o:0,l:1,m:2,d:1,col:'#86c1b4'},
+  glass:{n:'Rosequartz Flats',f:0,o:1,l:2,m:1,d:1,col:'#e4abbd'},
+  peaks:{n:'Cloudspine',f:0,o:0,l:0,m:99,d:1,col:'#938aa6'},
 };
 const ZONES={
   frost:{n:'Frozen nightside',cls:'z-frost',d:'No food grows. Units here lose 1 health a turn.'},
@@ -1300,7 +1300,7 @@ function paintTile(g,t){const{x,y}=center(t.c,t.r);const c=t.c,r=t.r;const B=TER
     g.fillStyle='#fff';g.beginPath();g.moveTo(x-9,y-8);g.lineTo(x-4,y-16);g.lineTo(x+1,y-8);g.lineTo(x-3,y-10);g.fill();g.beginPath();g.moveTo(x+8,y-6);g.lineTo(x+11,y-10);g.lineTo(x+14,y-5);g.fill();break}
   g.restore();
 }
-function renderTerrain(){terr.width=Math.ceil(WORLD_W*TS);terr.height=Math.ceil(WORLD_H*TS);const g=terr.getContext('2d');g.setTransform(TS,0,0,TS,0,0);g.fillStyle='#8ebfee';g.fillRect(0,0,WORLD_W,WORLD_H);for(const t of G.tiles)paintTile(g,t);
+function renderTerrain(){terr.width=Math.ceil(WORLD_W*TS);terr.height=Math.ceil(WORLD_H*TS);const g=terr.getContext('2d');g.setTransform(TS,0,0,TS,0,0);g.fillStyle='#8fb4d6';g.fillRect(0,0,WORLD_W,WORLD_H);for(const t of G.tiles)paintTile(g,t);
   g.lineJoin='round';g.lineCap='round';for(const t of G.tiles){const k=idx(t.c,t.r);for(const sg of CELLS[k].segs){if(sg.t<k)continue;const o=G.tiles[sg.t];const same=o.t===t.t;
     segPath(g,k,sg);if(same){g.strokeStyle='rgba(60,45,100,.08)';g.lineWidth=1}else{g.strokeStyle='rgba(60,45,100,.42)';g.lineWidth=1.8}g.stroke()}}
   for(const t of G.tiles)if(t.sp){const{x,y}=center(t.c,t.r);const col=t.sp==='f'?'#3fa35f':t.sp==='o'?'#d9772f':'#3f78d6';const sx=x+12,sy=y-12;g.fillStyle='#fff';g.beginPath();g.arc(sx,sy,5.4,0,7);g.fill();g.fillStyle=col;g.beginPath();g.moveTo(sx,sy-3.8);g.lineTo(sx+3.1,sy);g.lineTo(sx,sy+3.8);g.lineTo(sx-3.1,sy);g.fill()}
@@ -1336,7 +1336,8 @@ function drawShard(s,x,y,now){const col=s.holder<0?'#cfc6f2':PCOL[s.holder];cons
   if(!singing(s)){ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.roundRect(x-17,y+9,34,12,6);ctx.fill();ctx.fillStyle='#7f7596';ctx.font='800 8.5px "Nunito",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('SILENT',x,y+15.5)}
   const pr=Math.max(...s.prog.map(v=>v||0));if(pr>0){const who=s.prog.indexOf(pr);const need=attuneNeed(who);ctx.strokeStyle=PINK[who];ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-6,16,-Math.PI/2,-Math.PI/2+Math.PI*2*pr/need);ctx.stroke()}}
 const clim=document.createElement('canvas');let climTurn=-1,climDirty=true;
-const ZFILL={frost:'rgba(214,232,255,.8)',night:'rgba(70,90,190,.13)',dusk:'rgba(255,196,60,.2)',sun:'rgba(255,130,90,.1)',scorch:'rgba(255,112,70,.5)'};
+// 2026-12-12: lighter zone tints so terrain keeps its true colour (night/sun untinted; harsh zones keep their hatching)
+const ZFILL={frost:'rgba(226,238,255,.42)',night:'rgba(0,0,0,0)',dusk:'rgba(255,205,100,.09)',sun:'rgba(0,0,0,0)',scorch:'rgba(255,120,80,.2)'};
 function renderClimate(){clim.width=Math.ceil(WORLD_W*TS);clim.height=Math.ceil(WORLD_H*TS);const g=clim.getContext('2d');g.setTransform(TS,0,0,TS,0,0);g.lineCap='round';
   for(const t of G.tiles){const{x,y}=center(t.c,t.r);const z=zoneAt(t.c,t.r,G.turn);const K=idx(t.c,t.r);cellPath(g,K);g.fillStyle=ZFILL[z];g.fill();g.strokeStyle=ZFILL[z];g.lineWidth=1.2;g.stroke();
     if(harsh(z)){g.save();cellPath(g,K);g.clip();g.strokeStyle=z==='frost'?'rgba(95,143,230,.45)':'rgba(200,60,30,.38)';g.lineWidth=z==='frost'?1.6:2;
@@ -1363,7 +1364,9 @@ function draw(){if(terrainDirty)renderTerrain();
     ctx.beginPath();ctx.moveTo(x-13,y+8);ctx.quadraticCurveTo(x-10,y-12,x+4,y-10);ctx.lineTo(x+1,y-4);ctx.quadraticCurveTo(x-6,y-4,x-6,y+8);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='#d6c4b2';ctx.beginPath();ctx.moveTo(x+2,y+8);ctx.lineTo(x+6,y-2);ctx.lineTo(x+13,y+8);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#7cc3e6';ctx.beginPath();ctx.arc(x-6,y-5,1.8,0,7);ctx.fill()}
   ctx.lineCap='round';for(const t of G.tiles){if(t.owner<0||!P.exp[idx(t.c,t.r)])continue;const{x,y}=center(t.c,t.r);if(!inView(x,y))continue;
-    const K=idx(t.c,t.r);cellPath(ctx,K);ctx.fillStyle=hexA(PCOL[t.owner],.2);ctx.fill();ctx.lineJoin='round';
+    const K=idx(t.c,t.r);ctx.lineJoin='round';
+    // territory: a soft colour band inside the border instead of tinting the whole tile (keeps terrain colours true)
+    ctx.save();cellPath(ctx,K);ctx.clip();for(const sg of CELLS[K].segs){const o=sg.t>=0?G.tiles[sg.t].owner:-2;if(o===t.owner)continue;segPath(ctx,K,sg);ctx.strokeStyle=hexA(PCOL[t.owner],.3);ctx.lineWidth=16;ctx.stroke()}ctx.restore();
     for(const sg of CELLS[K].segs){const o=sg.t>=0?G.tiles[sg.t].owner:-2;if(o===t.owner)continue;segPath(ctx,K,sg);
       ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=5.5;ctx.stroke();ctx.strokeStyle=PINK[t.owner];ctx.lineWidth=2.8;ctx.stroke()}}
   for(const rt of G.routes||[]){const A=cityById(rt.a),B=cityById(rt.b);if(!A||!B)continue;const pth=roadPath(rt);if(pth.length<2)continue;const ok=routeState(rt)==='open';

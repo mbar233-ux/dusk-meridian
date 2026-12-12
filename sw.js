@@ -3,7 +3,7 @@
 // Pages and scripts: network first (so updates show up), falling back to the stored copy when offline.
 // Pictures and sounds: stored copy first. Online play itself still needs the internet (PeerJS broker + WebRTC).
 const FILES = {
-"art-extras.js": "a7a951bd8a",
+"art-extras.js": "3437a65c4e",
 "assets/audio/music/compact-dawn.mp3": "d2eb712d62",
 "assets/audio/music/compact-stillness.mp3": "c053c36f37",
 "assets/audio/music/delver-dawn.mp3": "3563d7ea30",
@@ -97,29 +97,20 @@ const FILES = {
 "assets/scenes/defeat.webp": "eba7ac4937",
 "assets/scenes/title.webp": "5b45d8ad56",
 "assets/scenes/victory.webp": "2c61ebcb88",
-"assets/terrain/ash.webp": "55f8d0a281",
-"assets/terrain/crater.webp": "aeb51afe68",
-"assets/terrain/fen.webp": "86d7740de0",
-"assets/terrain/glass.webp": "a7bbf0b194",
-"assets/terrain/grove.webp": "3e4063e2d1",
-"assets/terrain/meadow.webp": "d6792c6f3e",
-"assets/terrain/peaks.webp": "0a561e7c11",
-"assets/terrain/ridge.webp": "82595ae927",
-"assets/terrain/sea.webp": "ae42c596f3",
 "audio.js": "5b5f3a729e",
 "dm-chronicle.js": "2ff84a0ac1",
 "dm-gold.js": "e46052a5df",
 "dm-late.js": "18e95b9e5d",
 "dm-maps.js": "5b30a7174e",
 "dm-rules.js": "be6bf93783",
-"dm-starfall.js": "cca1358419",
+"dm-starfall.js": "727467bfed",
 "icons/icon-180.png": "d71acd94ea",
 "icons/icon-192.png": "8edbbfbfb8",
 "icons/icon-32.png": "fbb1ab5a49",
 "icons/icon-512.png": "173cdfd3d2",
-"index.html": "0044089ba5",
+"index.html": "a3c0b4efdd",
 "manifest.webmanifest": "57073956f7",
-"solo.html": "ae14c42b41"
+"solo.html": "af4b877223"
 };
 const CACHE = 'dm-files', FONTS = 'dm-fonts';
 const BASE = new URL('./', self.location).href;
